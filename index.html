@@ -304,6 +304,26 @@ input[type=time],select{min-height:40px;border-radius:10px;border:0;background:v
 .steps{margin:0;padding-left:22px;display:grid;gap:8px;font-size:15px}
 .steps li::marker{font-weight:800;color:var(--blue)}
 a.btn{text-decoration:none}
+/* v1.2: stars, don't-know list, auto-advance */
+.q-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.star{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:24px;line-height:1;color:var(--ink3);background:var(--soft);transition:transform .15s,color .2s,background .2s}
+.star:active{transform:scale(.88)}
+.star.on{color:#f5a400;background:light-dark(#fff4d6,#3a2e0c)}
+.star.pulse{animation:pop .35s}
+.study{position:relative}
+.study-star{position:absolute;top:14px;right:14px}
+.wordlist .wl{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px}
+.wordlist .wl .star{width:38px;height:38px;font-size:20px}
+.unk-card{display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;margin-top:16px;border:0;cursor:pointer;background:linear-gradient(135deg,var(--card),light-dark(#fff6df,#2c240f))}
+.unk-ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:light-dark(#ffe9a8,#4a3a10);color:#e09600;flex:none}
+.feedback.mini{border-radius:20px 20px 0 0;padding:14px 18px calc(14px + env(safe-area-inset-bottom));cursor:pointer}
+.feedback.mini .in{gap:10px}
+.feedback.mini .t{font-size:17px}
+.ans-inline{display:block;font-size:15px;font-weight:650;color:var(--ink);margin-top:2px}
+.timer{height:4px;border-radius:4px;background:color-mix(in srgb,currentColor 12%,transparent);overflow:hidden}
+.timer i{display:block;height:100%;width:100%;transform-origin:left;animation:tm linear forwards}
+.feedback.ok .timer i{background:var(--green)}.feedback.bad .timer i{background:var(--red)}
+@keyframes tm{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 
 </style>
 </head>
@@ -1548,7 +1568,7 @@ start:'Start learning',continue:'Continue',open:'Открыть',review_btn:'П�
 sec_lock:'Откроется после раздела {s}',lesson:'Урок',test:'Тест',last:'Последний тест',best:'Лучший',
 completed:'Пройдено',current:'Текущий',locked:'Закрыто',none:'—',
 stg_learn:'LEARN',stg_recognize:'RECOGNIZE',stg_remember:'REMEMBER',stg_test:'LESSON TEST',stg_read:'READ & LISTEN',stg_build:'BUILD THE SENTENCE',
-d_learn:'Знакомство с каждой единицей по одной',d_recognize:'Выбор правильного ответа среди вариантов',d_remember:'Вспомните и напишите самостоятельно',d_test:'20 вопросов · нужно 70% (14 из 20)',d_read:'Читайте, слушайте, изучайте перевод',d_build:'Соберите предложение из перемешанных слов',
+d_learn:'Знакомство с каждой единицей по одной',d_recognize:'Нажмите правильный ответ — дальше само',d_remember:'Вспомните: на слух, по картинке, в обратную сторону',d_test:'20 вопросов · нужно 70% (14 из 20)',d_read:'Читайте, слушайте, изучайте перевод',d_build:'Соберите предложение из перемешанных слов',
 stage:'Этап',inside:'Что в уроке',study_again:'Пройти урок заново',retake:'Пройти тест снова',back:'Назад',
 listen:'Слушать',slow:'Медленно',show_tr:'Показать перевод',hide_tr:'Скрыть перевод',check:'Проверить',next:'Продолжить',
 ok_t:'Верно!',bad_t:'Неверно',corr_ans:'Правильный ответ',
@@ -1580,7 +1600,8 @@ q_of:'{a} из {b}',test_n:'Test {n}/10',min:'мин',hr:'ч',
 stage_start:'Начать этап',questions:'{n} заданий',offline:'Работает без интернета после первой загрузки',
 u_word:'слов',u_phrase:'сочетаний',u_sentence:'предложений',twenty:'20 {u}',
 learn_title:'Обучение',learn_sub:'Три раздела — от отдельных слов к живым фразам.',seq_note:'Разделы открываются по порядку. Включить свободный доступ можно в настройках.',
-about:'Версия 1.1 · данные хранятся только на этом устройстве',
+know:'Знаю',learn_it:'Учить',known_n:'знаю: {n}',un_title:'Не знаю',un_add:'Добавить в «Не знаю»',un_added:'★ Добавлено в «Не знаю»',un_removed:'Убрано из «Не знаю»',un_learned:'🎉 «{w}» выучено и убрано из «Не знаю»',un_empty:'Пока пусто. Нажимайте ☆ рядом со словом, которое не знаете, — оно появится здесь.',un_rule:'Слово уходит из списка после 3 правильных ответов подряд в повторении.',un_home:'Слова, отмеченные звёздочкой',un_study:'Учить',
+about:'Версия 1.2 · данные хранятся только на этом устройстве',
 tr_mode:'Режим путешествия',tr_off_t:'Улетаете в другую страну?',tr_off_d:'Включите режим путешествия — каждый час новое слово, и на экране блокировки iPhone тоже.',
 tr_fly:'✈️ Я улетел',tr_back:'🏠 Я прилетел обратно',tr_day:'День {n}',woh:'Слово часа',next_word:'Новое слово в {t}',
 tr_on_q:'Режим путешествия включён ✈️',tr_off_q:'С возвращением домой 🏠',tr_sync_d:'Нажмите кнопку, чтобы виджет на экране блокировки тоже переключился. Нужно приложение Scriptable со скриптом «Travel English».',
@@ -1601,7 +1622,7 @@ start:'Start learning',continue:'Continue',open:'Open',review_btn:'Review',
 sec_lock:'Unlocks after {s}',lesson:'Lesson',test:'Test',last:'Last test',best:'Best',
 completed:'Completed',current:'Current',locked:'Locked',none:'—',
 stg_learn:'LEARN',stg_recognize:'RECOGNIZE',stg_remember:'REMEMBER',stg_test:'LESSON TEST',stg_read:'READ & LISTEN',stg_build:'BUILD THE SENTENCE',
-d_learn:'Meet every item one at a time',d_recognize:'Pick the right answer from options',d_remember:'Recall it and type it yourself',d_test:'20 questions · 70% to pass (14 of 20)',d_read:'Read, listen and study the translation',d_build:'Build the sentence from shuffled words',
+d_learn:'Meet every item one at a time',d_recognize:'Pick the right answer from options',d_remember:'Recall it: by ear, by picture, the other way round',d_test:'20 questions · 70% to pass (14 of 20)',d_read:'Read, listen and study the translation',d_build:'Build the sentence from shuffled words',
 stage:'Stage',inside:'In this lesson',study_again:'Study the lesson again',retake:'Retake the test',back:'Back',
 listen:'Listen',slow:'Slow',show_tr:'Show translation',hide_tr:'Hide translation',check:'Check',next:'Continue',
 ok_t:'Correct!',bad_t:'Not quite',corr_ans:'Correct answer',
@@ -1633,7 +1654,8 @@ q_of:'{a} of {b}',test_n:'Test {n}/10',min:'min',hr:'h',
 stage_start:'Start stage',questions:'{n} tasks',offline:'Works offline after the first load',
 u_word:'words',u_phrase:'combinations',u_sentence:'sentences',twenty:'20 {u}',
 learn_title:'Learning',learn_sub:'Three sections — from single words to real phrases.',seq_note:'Sections open in order. You can enable free access in Settings.',
-about:'Version 1.1 · data is stored only on this device',
+know:'I know it',learn_it:'Learn',known_n:'known: {n}',un_title:"Don't know",un_add:"Add to Don't know",un_added:"★ Added to Don't know",un_removed:"Removed from Don't know",un_learned:'🎉 “{w}” learned and removed from the list',un_empty:'Empty for now. Tap ☆ next to a word you don’t know and it will appear here.',un_rule:'A word leaves the list after 3 correct answers in a row in review.',un_home:'Words you starred',un_study:'Study',
+about:'Version 1.2 · data is stored only on this device',
 tr_mode:'Travel mode',tr_off_t:'Flying abroad?',tr_off_d:'Turn on travel mode — a new word every hour, on your iPhone lock screen too.',
 tr_fly:'✈️ I flew out',tr_back:"🏠 I'm back home",tr_day:'Day {n}',woh:'Word of the hour',next_word:'Next word at {t}',
 tr_on_q:'Travel mode is on ✈️',tr_off_q:'Welcome home 🏠',tr_sync_d:'Tap the button so the lock-screen widget switches too. Requires the Scriptable app with the “Travel English” script.',
@@ -1665,9 +1687,9 @@ const getL=key=>{const[a,b]=key.split('-').map(Number);return DATA[a].lessons[b]
 const KEY='travel-english:v1';
 let storageOK=true;
 const DEF={sound:true,rate:.95,voice:'',mode:'system',lang:'ru',free:false,remind:false,remindAt:'19:00',hideTr:false,travel:false,travelSince:null};
-const fresh=()=>({v:1,settings:{...DEF},lessons:{},mistakes:{},stats:{answers:0,correct:0,time:0,days:[]},history:[]});
+const fresh=()=>({v:1,settings:{...DEF},lessons:{},mistakes:{},unknown:{},stats:{answers:0,correct:0,time:0,days:[]},history:[]});
 function load(){let raw=null;try{localStorage.setItem(KEY+':t','1');localStorage.removeItem(KEY+':t');raw=localStorage.getItem(KEY)}catch(e){storageOK=false}
- if(!raw)return fresh();try{const d=JSON.parse(raw),f=fresh();return{...f,...d,settings:{...f.settings,...d.settings},stats:{...f.stats,...d.stats},lessons:d.lessons||{},mistakes:d.mistakes||{},history:d.history||[]}}catch(e){return fresh()}}
+ if(!raw)return fresh();try{const d=JSON.parse(raw),f=fresh();return{...f,...d,settings:{...f.settings,...d.settings},stats:{...f.stats,...d.stats},lessons:d.lessons||{},mistakes:d.mistakes||{},unknown:d.unknown||{},history:d.history||[]}}catch(e){return fresh()}}
 let S=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));storageOK=true}catch(e){storageOK=false}}
 
@@ -1693,7 +1715,13 @@ function markDay(){const k=today();if(!S.stats.days.includes(k)){S.stats.days.pu
 function record(it,ok,review){S.stats.answers++;if(ok)S.stats.correct++;markDay();
  if(review){if(ok){if(S.mistakes[it.id]>1)S.mistakes[it.id]--;else delete S.mistakes[it.id]}else S.mistakes[it.id]=(S.mistakes[it.id]||0)+1}
  else if(!ok)S.mistakes[it.id]=(S.mistakes[it.id]||0)+1;
+ const u=S.unknown[it.id];if(u&&review){if(ok){u.ok=(u.ok||0)+1;if(u.ok>=3){delete S.unknown[it.id];setTimeout(()=>toast(t('un_learned',{w:it.en})),300)}}else u.ok=0}
  save()}
+const isUnk=id=>!!S.unknown[id];
+const unkCount=()=>Object.keys(S.unknown).filter(id=>ITEMS[id]).length;
+const starBtn=id=>`<button class="star ${isUnk(id)?'on':''}" data-a="star" data-v="${id}" aria-label="${t('un_title')}" title="${t('un_add')}">${isUnk(id)?'★':'☆'}</button>`;
+function toggleStar(id,btn){if(S.unknown[id]){delete S.unknown[id];toast(t('un_removed'))}else{S.unknown[id]={at:Date.now(),ok:0};toast(t('un_added'))}save();
+ $$(`.star[data-v="${id}"]`).forEach(b=>{const on=isUnk(id);b.classList.toggle('on',on);b.textContent=on?'★':'☆';b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')})}
 const fmtTime=s=>{const m=Math.round(s/60);return m<60?m+' '+t('min'):Math.floor(m/60)+' '+t('hr')+' '+(m%60)+' '+t('min')};
 
 /* ================= speech & sounds ================= */
@@ -1733,12 +1761,12 @@ function matchSet(it){const sp=x=>{const p=x.en.split(' ');return[p[0],p.slice(1
  return out.length===4?out.map(x=>({id:x.id,l:sp(x)[0],r:sp(x)[1]})):null}
 function avail(ty,it){if(/audio/.test(ty))return audioOK();if(/img/.test(ty))return!!it.em;if(ty==='match')return!!matchSet(it);if(ty==='gap')return it.en.split(' ').length>=2;if(ty==='build')return it.kind==='sentence';return true}
 const TYPES={
- word:{recognize:['c_en2ru','c_ru2en','c_img','c_audio'],remember:['t_ru2en','t_en2ru','t_img','t_audio'],test:['c_en2ru','c_ru2en','t_ru2en','c_audio','c_img','t_audio','t_en2ru']},
- phrase:{recognize:['c_en2ru','c_ru2en','c_audio','match','gap'],remember:['t_ru2en','t_ru2en','t_audio','t_en2ru'],test:['c_en2ru','c_ru2en','t_ru2en','c_audio','match','gap','t_audio']},
- sentence:{recognize:['build'],remember:['t_ru2en'],test:['c_en2ru','c_ru2en','build','t_ru2en','c_audio','gap']}};
-function queue(L,stage){const types=TYPES[L.kind][stage];let tl=[];while(tl.length<20)tl=tl.concat(shuffle(types));
- return shuffle(L.items).map((it,i)=>{let ty=tl[i];if(!avail(ty,it))ty=shuffle(types).find(x=>avail(x,it))||(stage==='remember'?'t_ru2en':'c_en2ru');return[it.ii,ty]})}
-const fixType=(ty,it)=>{if(/audio/.test(ty)&&!audioOK())return ty[0]==='c'?'c_en2ru':'t_ru2en';if(ty==='match'&&!matchSet(it))return'c_en2ru';if(/img/.test(ty)&&!it.em)return ty[0]==='c'?'c_ru2en':'t_ru2en';return ty};
+ word:{recognize:['c_en2ru','c_en2ru','c_img','c_ru2en'],remember:['c_ru2en','c_audio','c_img','c_audio'],test:['c_en2ru','c_ru2en','c_audio','c_img']},
+ phrase:{recognize:['c_en2ru','c_ru2en','match','c_en2ru'],remember:['c_ru2en','c_audio','gap','match'],test:['c_en2ru','c_ru2en','c_audio','match','gap']},
+ sentence:{recognize:['build'],remember:['c_ru2en','gap','c_audio','build'],test:['c_en2ru','c_ru2en','build','c_audio','gap']}};
+function queue(L,stage,skip=[]){const types=TYPES[L.kind][stage];let tl=[];while(tl.length<20)tl=tl.concat(shuffle(types));
+ return shuffle(L.items.filter(it=>!skip.includes(it.ii))).map((it,i)=>{let ty=tl[i];if(!avail(ty,it))ty=shuffle(types).find(x=>avail(x,it))||'c_en2ru';return[it.ii,ty]})}
+const fixType=(ty,it)=>{if(ty[0]==='t'&&ty[1]==='_')ty='c_'+ty.slice(2);if(/audio/.test(ty)&&!audioOK())return ty[0]==='c'?'c_en2ru':'t_ru2en';if(ty==='match'&&!matchSet(it))return'c_en2ru';if(/img/.test(ty)&&!it.em)return ty[0]==='c'?'c_ru2en':'t_ru2en';return ty};
 
 /* ================= UI state ================= */
 const UI={tab:'home',sub:null,full:null,justUnlocked:null};
@@ -1816,7 +1844,7 @@ function homeView(){const cur=current(),total=lessonsDone()/30,sk=streak();
  ${showRem?`<div class="reminder">${ic('bell')}<span>${t('remind_t')}</span></div>`:''}</div>
  <div style="display:grid;gap:16px"><div class="ring-wrap">${ring(total)}<div><div class="h3">${t('total')}</div><div class="tiny">${lessonsDone()}/30 · ${t('lessons_d').toLowerCase()}</div></div></div>
  <div class="stats">${[[unitsDone(0),t('words_l')],[unitsDone(1),t('conn_l')],[unitsDone(2),t('sent_l')],[lessonsDone(),t('lessons_d')],[testsPassed(),t('tests_p')],[sk,t('streak')]].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('')}</div></div></section>
- ${travelCard()}<h2 class="h2 sec-gap" style="margin-bottom:14px">${t('sections')}</h2>
+ ${unkCount()?`<button class="card unk-card fade-in" data-a="unstudy"><span class="unk-ic">★</span><span style="flex:1;text-align:left"><b class="h3">${t('un_title')}: ${unkCount()}</b><span class="tiny" style="display:block">${t('un_home')}</span></span><span class="btn small">${t('un_study')}</span></button>`:''}${travelCard()}<h2 class="h2 sec-gap" style="margin-bottom:14px">${t('sections')}</h2>
  <div class="grid g2 stagger">${DATA.map(secCard).join('')}</div></div>`}
 
 function travelCard(){const s=S.settings;
@@ -1856,16 +1884,17 @@ function introView(key){const L=getL(key),st=S.lessons[key],stages=['learn','rec
  ${done&&st.stage==='done'?`<div class="row" style="flex-wrap:wrap"><button class="btn" data-a="restart" data-v="${key}">${ic('rotate','sm')}${t('study_again')}</button><button class="btn ghost" data-a="retest" data-v="${key}">${t('retake')}</button></div>`
  :`<button class="btn wide" data-a="go" data-v="${key}">${st&&(st.pos||st.stage!=='learn')?t('continue'):t('start')}${ic('right','sm')}</button>`}</div></section>
  <h2 class="h2 sec-gap" style="margin-bottom:12px">${t('inside')}</h2>
- <div class="wordlist">${L.items.map(i=>`<div><b>${esc(i.en)}</b><span>${esc(i.ru.join(', '))}</span></div>`).join('')}</div></div>`}
+ <div class="wordlist">${L.items.map(i=>`<div class="wl"><div style="flex:1"><b>${esc(i.en)}</b><span>${esc(i.ru.join(', '))}</span></div>${starBtn(i.id)}</div>`).join('')}</div></div>`}
 
-function reviewView(){const src=UI.rvSrc||'m';const mis=Object.entries(S.mistakes).filter(([id,n])=>n>0&&ITEMS[id]).sort((a,b)=>b[1]-a[1]);const learned=learnedItems();
- const n=src==='m'?mis.length:learned.length;
- const modes=[['flash','cards'],['choice','list'],['typing','keyb'],['audio','vol'],['mixed','shuffle']];
+function reviewView(){const src=UI.rvSrc||(unkCount()?'u':'m');const unk=Object.keys(S.unknown).filter(id=>ITEMS[id]);const mis=Object.entries(S.mistakes).filter(([id,n])=>n>0&&ITEMS[id]).sort((a,b)=>b[1]-a[1]);const learned=learnedItems();
+ const n=src==='u'?unk.length:src==='m'?mis.length:learned.length;
+ const modes=[['mixed','shuffle'],['flash','cards'],['choice','list'],['audio','vol']];
  return`<div class="fade-in"><h1 class="h1">REVIEW</h1><p class="muted" style="margin:8px 0 18px">${t('rv_sub')}</p>
- <div class="seg" style="margin-bottom:16px"><button class="${src==='m'?'on':''}" data-a="rvsrc" data-v="m">${t('src_m')} · ${mis.length}</button><button class="${src==='a'?'on':''}" data-a="rvsrc" data-v="a">${t('src_a')} · ${learned.length}</button></div>
+  <div class="seg" style="margin-bottom:16px"><button class="${src==='u'?'on':''}" data-a="rvsrc" data-v="u">★ ${t('un_title')} · ${unk.length}</button><button class="${src==='m'?'on':''}" data-a="rvsrc" data-v="m">${t('src_m')} · ${mis.length}</button><button class="${src==='a'?'on':''}" data-a="rvsrc" data-v="a">${t('src_a')} · ${learned.length}</button></div>
  ${n?`<div class="modes stagger">${modes.map(([m,i])=>`<button class="mode" data-a="rvstart" data-v="${m}"><span class="mi">${ic(i)}</span><b>${t('m_'+m)}</b><span>${t('md_'+m)}</span></button>`).join('')}</div><p class="tiny" style="margin-top:12px">${t('rv_note')}</p>`
- :`<div class="card empty"><div class="em">${src==='m'?'🎯':'📚'}</div><p class="muted">${t(src==='m'?'rv_empty_m':'rv_empty_a')}</p>${src==='a'?`<button class="btn" data-a="continue">${t('start')}</button>`:''}</div>`}
- ${mis.length?`<h2 class="h2 sec-gap" style="margin-bottom:12px">${t('hard')}</h2><div class="card list">${mis.slice(0,30).map(([id,c])=>{const i=ITEMS[id];return`<div class="li"><div class="lt"><b>${esc(i.en)}</b><span>${esc(i.ru[0])} · ${DATA[i.si].title}</span></div><div class="row"><span class="pill red">${c}${t('times')}</span><button class="icon-btn" data-say="${esc(i.en)}" aria-label="${t('listen')}">${ic('vol','sm')}</button></div></div>`}).join('')}</div>`:''}</div>`}
+ :`<div class="card empty"><div class="em">${src==='u'?'⭐':src==='m'?'🎯':'📚'}</div><p class="muted">${t(src==='u'?'un_empty':src==='m'?'rv_empty_m':'rv_empty_a')}</p>${src==='a'?`<button class="btn" data-a="continue">${t('start')}</button>`:''}</div>`}
+ ${src==='u'&&unk.length?`<h2 class="h2 sec-gap" style="margin-bottom:6px">★ ${t('un_title')}</h2><p class="tiny" style="margin-bottom:12px">${t('un_rule')}</p><div class="card list">${unk.map(id=>{const i=ITEMS[id],k=S.unknown[id].ok||0;return`<div class="li"><div class="lt"><b>${esc(i.en)}</b><span>${esc(i.ru[0])} · ${'●'.repeat(k)}${'○'.repeat(3-k)}</span></div><div class="row"><button class="icon-btn" data-say="${esc(i.en)}" aria-label="${t('listen')}">${ic('vol','sm')}</button>${starBtn(id)}</div></div>`}).join('')}</div>`:''}
+ ${src!=='u'&&mis.length?`<h2 class="h2 sec-gap" style="margin-bottom:12px">${t('hard')}</h2><div class="card list">${mis.slice(0,30).map(([id,c])=>{const i=ITEMS[id];return`<div class="li"><div class="lt"><b>${esc(i.en)}</b><span>${esc(i.ru[0])} · ${DATA[i.si].title}</span></div><div class="row"><span class="pill red">${c}${t('times')}</span><button class="icon-btn" data-say="${esc(i.en)}" aria-label="${t('listen')}">${ic('vol','sm')}</button>${starBtn(id)}</div></div>`}).join('')}</div>`:''}</div>`}
 function learnedItems(){const out=[];DATA.forEach(s=>s.lessons.forEach(l=>{const st=S.lessons[l.key];if(!st)return;const n=st.done||st.stage!=='learn'?20:st.learned||0;out.push(...l.items.slice(0,n))}));return out}
 
 function progressView(){const total=lessonsDone()/30,acc=S.stats.answers?Math.round(S.stats.correct/S.stats.answers*100):0;
@@ -1914,11 +1943,11 @@ function lessonFull(key){const L=getL(key),st=LS(key);
   <div class="s-foot"><div class="in"><button class="btn wide" data-a="stagego">${t('stage_start')}</button></div></div>`}}
  if(st.stage==='learn'){const it=L.items[st.pos],sent=L.kind==='sentence',hid=sent&&S.settings.hideTr;
   return{html:sTop(st.pos/20,`${st.pos+1}/20`)+sLabel(stageName(L.kind,'learn'))+`<div class="s-body"><div class="card study ${sent?'sent':''}" style="margin-top:14px" key="${it.id}">
-  <div class="em">${it.em||L.e[st.pos%3]}</div><div class="en">${esc(it.en)}</div>${audioBtns(it.en)}
+  <div class="study-star">${starBtn(it.id)}</div><div class="em">${it.em||L.e[st.pos%3]}</div><div class="en">${esc(it.en)}</div>${audioBtns(it.en)}
   <div class="ru ${hid?'hid':''}" data-a="${hid?'reveal':''}">${esc(it.ru.join(', '))}</div>
   ${sent?`<button class="btn small ghost" data-a="hidetr">${ic(hid?'eye':'eyeoff','sm')}${t(hid?'show_tr':'hide_tr')}</button>`:''}
-  <div class="tiny">${st.pos+1} / 20</div></div></div>
-  <div class="s-foot"><div class="in"><button class="btn ghost" data-a="lprev" ${st.pos?'':'disabled'} style="flex:0 0 auto">${ic('left')}</button><button class="btn wide" data-a="lnext">${t('next')}${ic('right','sm')}</button></div></div>`,
+  <div class="tiny">${st.pos+1} / 20${(st.known||[]).length?` · ${t('known_n',{n:(st.known||[]).length})}`:''}</div></div></div>
+  <div class="s-foot"><div class="in"><button class="btn ghost" data-a="lprev" ${st.pos?'':'disabled'} style="flex:0 0 auto">${ic('left')}</button><button class="btn green" data-a="lknow" style="flex:1">${ic('check','sm')}${t('know')}</button><button class="btn" data-a="lnext" style="flex:1">${t('learn_it')}${ic('right','sm')}</button></div></div>`,
   mount:()=>Speech.say(it.en,{silent:true})}}
  if(st.stage==='recognize'||st.stage==='remember'){const[ii,ty]=st.queue[st.qpos];const it=L.items[ii];
   return{html:sTop(st.qpos/st.queue.length,`${st.qpos+1}/${st.queue.length}`)+sLabel(stageName(L.kind,st.stage))+`<div class="s-body"></div><div class="s-foot"><div class="in"></div></div>`,
@@ -1928,7 +1957,8 @@ function lessonFull(key){const L=getL(key),st=LS(key);
   mount:()=>mountQ({ty,it,test:true},ok=>{record(it,ok);if(ok)T.correct++;else T.wrong.push(ii);save()},()=>{T.pos++;if(T.pos>=20)finishTest(key);else{save();render()}})}}
 }
 function nextStage(key){const L=getL(key),st=LS(key);const order=['learn','recognize','remember','test'];const n=order[order.indexOf(st.stage)+1];
- st.stage=n;st.qpos=0;st.retried=[];st.intro=true;st.queue=n==='recognize'||n==='remember'?queue(L,n):null;if(n==='test')st.test=null}
+ st.stage=n;st.qpos=0;st.retried=[];st.intro=true;st.queue=n==='recognize'||n==='remember'?queue(L,n,st.known||[]):null;if(n==='test')st.test=null;
+ if(st.queue&&!st.queue.length)nextStage(key)}
 function finishTest(key){const L=getL(key),st=LS(key),T=st.test,score=T.correct;const before=secDone(L.si);
  st.attempts++;st.last=score;st.best=Math.max(st.best??0,score);S.history.push({key,score,at:Date.now()});S.history=S.history.slice(-200);
  const pass=score>=14,res={type:'result',key,score,wrong:T.wrong.map(i=>L.items[i].id),pass,secs:Math.round((Date.now()-T.start)/1000),attempt:st.attempts};
@@ -1954,13 +1984,13 @@ function secDoneFull(si){const s=DATA[si],nx=DATA[si+1];const avg=Math.round(s.l
  <div class="s-foot"><div class="in">${nx?`<button class="btn wide green" data-a="opensec" data-v="${si+1}">${t('next_sec',{s:nx.title})}</button>`:`<button class="btn wide green" data-a="tab" data-v="review">${t('to_review')}</button>`}</div></div>`,mount:()=>confetti()}}
 
 /* ---------- review session ---------- */
-function startReview(mode){const src=UI.rvSrc||'m';let items=src==='m'?Object.keys(S.mistakes).filter(id=>ITEMS[id]&&S.mistakes[id]>0).map(id=>ITEMS[id]):learnedItems();
+function startReview(mode,force){const src=force||UI.rvSrc||(unkCount()?'u':'m');let items=src==='u'?Object.keys(S.unknown).filter(id=>ITEMS[id]).map(id=>ITEMS[id]):src==='m'?Object.keys(S.mistakes).filter(id=>ITEMS[id]&&S.mistakes[id]>0).map(id=>ITEMS[id]):learnedItems();
  if(!items.length)return;if(mode==='audio'&&!audioOK()){toast(Speech.ok?t('audio_off'):t('no_audio'));return}
- const w=it=>1+(S.mistakes[it.id]||0)*3;const chosen=[];const pool2=items.slice();
+ const w=it=>1+(S.mistakes[it.id]||0)*3+(S.unknown[it.id]?4:0);const chosen=[];const pool2=items.slice();
  while(chosen.length<Math.min(12,items.length)){const tot=pool2.reduce((a,x)=>a+w(x),0);let r=Math.random()*tot;let k=0;for(;k<pool2.length;k++){r-=w(pool2[k]);if(r<=0)break}chosen.push(pool2.splice(Math.min(k,pool2.length-1),1)[0])}
- const T=it=>{const k=it.kind;let list={flash:['flash'],choice:['c_en2ru','c_ru2en','c_img'],typing:k==='word'?['t_ru2en','t_en2ru','t_img']:['t_ru2en'],audio:['c_audio','t_audio'],
+ const T=it=>{const k=it.kind;let list={flash:['flash'],choice:['c_en2ru','c_ru2en','c_img'],audio:['c_audio'],
   mixed:[...new Set([...TYPES[k].recognize,...TYPES[k].remember,'flash'])]}[mode];list=list.filter(x=>x==='flash'||avail(x,it));return pick(list.length?list:['c_en2ru'])};
- RV={mode,q:chosen.map(it=>[it.id,T(it)]),pos:0,correct:0,wrong:[]};UI.full={type:'review'};lastFrac=0;render()}
+ RV={mode,src,q:chosen.map(it=>[it.id,T(it)]),pos:0,correct:0,wrong:[]};UI.full={type:'review'};lastFrac=0;render()}
 function reviewFull(){if(RV.pos>=RV.q.length){const p=RV.correct/RV.q.length;return{html:`<div class="s-body" style="padding-top:max(30px,env(safe-area-inset-top))"><div class="result fade-in">${ring(p,160)}<h1 class="h1">${t('rv_done')}</h1>
  <div class="kpis">${[[RV.correct+'/'+RV.q.length,t('correct')],[RV.wrong.length,t('mistakes')],[Object.keys(S.mistakes).length,t('hard')]].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
  ${RV.wrong.length?`<div class="misslist">${RV.wrong.map(id=>{const i=ITEMS[id];return`<div class="miss"><b>${esc(i.en)}</b><span>${esc(i.ru[0])}</span></div>`}).join('')}</div>`:''}</div></div>
@@ -1971,7 +2001,7 @@ function reviewFull(){if(RV.pos>=RV.q.length){const p=RV.correct/RV.q.length;ret
 
 /* ================= question engine ================= */
 function mountQ(q,onAnswer,onNext){const body=$('.s-body'),foot=$('.s-foot .in');const it=q.it,ty=fixType(q.ty,it),sent=it.kind==='sentence';let answered=false;keyHandler=null;
- const ask=`<div class="ask">${t('a_'+ty)}</div>`;window.__TEq={it,ty};
+ const ask=`<div class="q-head"><div class="ask">${t('a_'+ty)}</div>${ty==='match'?'':starBtn(it.id)}</div>`;window.__TEq={it,ty};
  const finish=ok=>{if(answered)return;answered=true;keyHandler=null;onAnswer(ok);beep(ok);feedback(ok,it,onNext)};
  const choice=(opts,label,prompt,cb)=>{body.innerHTML=`<div class="q">${ask}${prompt}<div class="opts ${sent?'':'two'}">${opts.map((x,i)=>`<button class="opt" data-i="${i}"><kbd>${i+1}</kbd><span>${esc(label(x))}</span></button>`).join('')}</div></div>`;foot.innerHTML='';
   const box=$('.opts',body);const choose=i=>{if(answered||!opts[i])return;const ok=cb?cb(i):opts[i].id===it.id;box.classList.add('done');const b=$$('.opt',box);b[i].classList.add(ok?'ok':'bad');if(!ok){const ci=cb?opts.findIndex((x,j)=>cb(j,true)):opts.findIndex(x=>x.id===it.id);if(b[ci])b[ci].classList.add('ok')}finish(ok)};
@@ -1981,31 +2011,22 @@ function mountQ(q,onAnswer,onNext){const body=$('.s-body'),foot=$('.s-foot .in')
  const pEn=`<div class="prompt ${sent?'sent':''}">${esc(it.en)}</div><div><button class="audio" data-say="${esc(it.en)}">${ic('vol')}${t('listen')}</button></div>`;
  const pRu=`<div class="prompt ru ${sent?'sent':''}">${esc(it.ru[0])}</div>`;
  if(ty==='flash'){body.innerHTML=`<div class="q">${ask}<div class="flash" id="fl"><div class="fl"><div class="face card">${it.em?`<div style="font-size:64px">${it.em}</div>`:''}<div class="prompt ${sent?'sent':''}">${esc(it.en)}</div><div class="tiny">${t('flip')}</div></div><div class="face rear card"><div class="prompt ru ${sent?'sent':''}">${esc(it.ru.join(', '))}</div><div class="tiny">${esc(it.en)}</div></div></div></div><div class="audio-row"><button class="audio" data-say="${esc(it.en)}">${ic('vol')}${t('listen')}</button></div></div>`;
-  foot.innerHTML=`<button class="btn red" data-k="0" disabled>${t('didnt')}</button><button class="btn green" data-k="1" disabled>${t('knew')}</button>`;
+  foot.innerHTML=`<button class="btn red" data-k="0" disabled>☆ ${t('didnt')}</button><button class="btn green" data-k="1" disabled>${t('knew')}</button>`;
   const fl=$('#fl');const flip=()=>{fl.classList.toggle('flipped');$$('[data-k]',foot).forEach(b=>b.disabled=false)};fl.addEventListener('click',flip);
-  $$('[data-k]',foot).forEach(b=>b.addEventListener('click',()=>finish(b.dataset.k==='1')));keyHandler=e=>{if(e.key===' '){e.preventDefault();flip()}};return}
+  $$('[data-k]',foot).forEach(b=>b.addEventListener('click',()=>{if(b.dataset.k==='0'&&!S.unknown[it.id]){S.unknown[it.id]={at:Date.now(),ok:0};save()}finish(b.dataset.k==='1')}));keyHandler=e=>{if(e.key===' '){e.preventDefault();flip()}};return}
  if(ty[0]==='c'){const field=ty==='c_en2ru'||ty==='c_audio'?'ru':'en';const opts=options(it,ty==='c_img'?'em':field);
   choice(opts,x=>field==='ru'?x.ru[0]:x.en,ty==='c_en2ru'?pEn:ty==='c_ru2en'?pRu:ty==='c_img'?`<div class="pic">${it.em}</div>`:big);if(ty==='c_audio')sp();return}
- if(ty[0]==='t'){const tgt=ty==='t_en2ru'?'ru':'en';const pat=it.en.split(' ').map(w=>w[0]+w.slice(1).replace(/[a-z]/gi,'•')).join('   ');
-  const prompt=ty==='t_ru2en'?pRu:ty==='t_en2ru'?pEn:ty==='t_img'?`<div class="pic">${it.em}</div><div class="hintline">${esc(pat)}</div>`:big;
-  const canHint=!q.test&&ty==='t_ru2en';
-  body.innerHTML=`<div class="q">${ask}${prompt}<input class="field" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" lang="${tgt==='ru'?'ru':'en'}" placeholder="${t(tgt==='ru'?'ph_ru':'ph_en')}">${canHint?`<div id="hintbox"></div>`:''}</div>`;
-  foot.innerHTML=`${canHint?`<button class="btn ghost" id="hintb" style="flex:0 0 auto" aria-label="${t('hint')}">${ic('bulb')}</button>`:''}<button class="btn wide" id="chk" disabled>${t('check')}</button>`;
-  const inp=$('#ans'),chk=$('#chk');inp.addEventListener('input',()=>chk.disabled=!inp.value.trim());
-  const go=()=>{if(answered||!inp.value.trim())return;const ok=tgt==='en'?okEn(it,inp.value):okRu(it,inp.value);inp.classList.add(ok?'ok':'bad');inp.readOnly=true;finish(ok)};
-  chk.addEventListener('click',go);inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();go()}});
-  if(canHint)$('#hintb').addEventListener('click',()=>{$('#hintbox').innerHTML=`<div class="hintline">${esc(pat)}</div>`});
-  if(ty==='t_audio')sp();setTimeout(()=>inp.focus({preventScroll:true}),60);return}
  if(ty==='build'){const tk=toks(it.en);let bank=tk.map(w=>({w}));if(q.test){const mine=new Set(tk.map(x=>x.toLowerCase()));const extra=shuffle([...new Set(pool(it).slice(0,8).flatMap(x=>toks(x.en)))]).filter(w=>!mine.has(w.toLowerCase())).slice(0,2);bank=bank.concat(extra.map(w=>({w})))}
   bank=shuffle(bank).map((b,i)=>({...b,i}));let ans=[];
   body.innerHTML=`<div class="q">${ask}${pRu}<div class="build-ans" id="ba" data-ph="${t('ph_build')}"></div><div class="bank" id="bk">${bank.map(b=>`<button class="tile" data-i="${b.i}">${esc(b.w)}</button>`).join('')}</div></div>`;
-  foot.innerHTML=`<button class="btn ghost" id="clr" style="flex:0 0 auto" aria-label="${t('clear')}">${ic('rotate')}</button><button class="btn wide" id="chk" disabled>${t('check')}</button>`;
-  const ba=$('#ba'),bk=$('#bk'),chk=$('#chk');
-  const draw=()=>{ba.innerHTML=ans.map(i=>`<button class="tile" data-i="${i}">${esc(bank[i].w)}</button>`).join('');$$('.tile',bk).forEach(b=>b.classList.toggle('used',ans.includes(+b.dataset.i)));chk.disabled=!ans.length};
+  foot.innerHTML=`<button class="btn ghost wide" id="clr">${ic('rotate','sm')}${t('clear')}</button>`;
+  const ba=$('#ba'),bk=$('#bk');
+  const check=()=>{if(answered)return;const ok=normEn(ans.map(i=>bank[i].w).join(' '))===normEn(it.en);ba.classList.add(ok?'ok':'bad');finish(ok)};
+  const draw=()=>{ba.innerHTML=ans.map(i=>`<button class="tile" data-i="${i}">${esc(bank[i].w)}</button>`).join('');$$('.tile',bk).forEach(b=>b.classList.toggle('used',ans.includes(+b.dataset.i)));if(ans.length===tk.length)setTimeout(check,180)};
   bk.addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b||answered)return;ans.push(+b.dataset.i);draw()});
   ba.addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b||answered)return;ans=ans.filter(i=>i!==+b.dataset.i);draw()});
   $('#clr').addEventListener('click',()=>{if(!answered){ans=[];draw()}});
-  chk.addEventListener('click',()=>{if(answered)return;const ok=normEn(ans.map(i=>bank[i].w).join(' '))===normEn(it.en);ba.classList.add(ok?'ok':'bad');finish(ok)});return}
+  return}
  if(ty==='gap'){const tk=it.en.split(' '),cl=w=>w.replace(/[.!?,]/g,'');const cand=tk.map((w,i)=>i).filter(i=>cl(tk[i]).replace(/[^a-z]/gi,'').length>=2);const idx=pick(cand.length?cand:[0]);const word=cl(tk[idx]);
   const mine=new Set(tk.map(w=>cl(w).toLowerCase()));const fix=w=>idx===0?w[0].toUpperCase()+w.slice(1):(w==='I'||/^[A-Z]{2,}/.test(w)||/^(Wi-Fi|Uzbekistan|Sundays|English)$/.test(w))?w:w.toLowerCase();
   let others=[];for(const x of pool(it)){for(const w of x.en.split(' ').map(cl)){if(w.replace(/[^a-z]/gi,'').length>=2&&!mine.has(w.toLowerCase())&&!others.some(o=>o.toLowerCase()===w.toLowerCase()))others.push(w)}if(others.length>=12)break}
@@ -2021,12 +2042,15 @@ function mountQ(q,onAnswer,onNext){const body=$('.s-body'),foot=$('.s-foot .in')
    if(sel.dataset.id===b.dataset.id){sel.classList.remove('sel');sel.classList.add('ok');b.classList.add('ok');got++;Speech.say(ITEMS[b.dataset.id].en,{silent:true});sel=null;if(got===4)finish(miss===0)}
    else{miss++;const a=sel;a.classList.remove('sel');[a,b].forEach(x=>{x.classList.add('bad');setTimeout(()=>x.classList.remove('bad'),450)});sel=null}});return}
 }
-function feedback(ok,it,onNext){$('.s-foot').style.display='none';const fb=document.createElement('div');fb.className='feedback '+(ok?'ok':'bad');
- fb.innerHTML=`<div class="in"><div class="t"><span class="bub">${ic(ok?'check':'x','sm')}</span>${t(ok?'ok_t':'bad_t')}</div>
- <div class="ans">${ok?'':`<small>${t('corr_ans')}:</small>`}${esc(it.en)}<small>${esc(it.ru.join(', '))}</small></div>
- <div class="row"><button class="icon-btn" data-say="${esc(it.en)}" aria-label="${t('listen')}" style="background:var(--card)">${ic('vol','sm')}</button><button class="btn wide ${ok?'green':'red'}" id="nextq">${t('next')}</button></div></div>`;
- $('.session').appendChild(fb);const nb=$('#nextq');let gone=false;const go=()=>{if(gone)return;gone=true;onNext()};nb.addEventListener('click',go);
- setTimeout(()=>nb.focus({preventScroll:true}),30);if(!ok)Speech.say(it.en,{silent:true})}
+let fbGo=null;
+function feedback(ok,it,onNext){const sf=$('.s-foot');if(sf)sf.style.display='none';const fb=document.createElement('div');fb.className='feedback mini '+(ok?'ok':'bad');
+ const d=ok?850:2200;
+ fb.innerHTML=`<div class="in"><div class="t"><span class="bub">${ic(ok?'check':'x','sm')}</span><span style="flex:1">${t(ok?'ok_t':'bad_t')}${ok?'':`<span class="ans-inline">${esc(it.en)} — ${esc(it.ru[0])}</span>`}</span></div><div class="timer"><i style="animation-duration:${d}ms"></i></div></div>`;
+ $('.session').appendChild(fb);let gone=false;
+ const skip=e=>{if(e.target.closest('.star,[data-say],[data-a=exit]'))return;e.preventDefault();e.stopPropagation();go()};
+ const go=()=>{if(gone)return;gone=true;clearTimeout(h);document.removeEventListener('click',skip,true);fbGo=null;onNext()};
+ const h=setTimeout(go,d);setTimeout(()=>{if(!gone)document.addEventListener('click',skip,true)},120);fbGo=go;
+ if(!ok)Speech.say(it.en,{silent:true})}
 
 /* ================= render ================= */
 function render(){const app=$('#app');keyHandler=null;$$('.feedback').forEach(x=>x.remove());document.documentElement.lang=S.settings.lang;document.documentElement.dataset.mode=S.settings.mode;
@@ -2050,17 +2074,20 @@ document.addEventListener('click',e=>{lastAct=Date.now();
  const sayb=e.target.closest('[data-say]');if(sayb){e.stopPropagation();Speech.say(sayb.dataset.say,{slow:!!sayb.dataset.slow,btn:sayb});return}
  const b=e.target.closest('[data-a]');if(!b||!b.dataset.a)return;const a=b.dataset.a,v=b.dataset.v;
  switch(a){
+ case'star':e.stopPropagation();toggleStar(v,b);if(UI.tab==='review'&&!UI.full)render();break;
+ case'unstudy':startReview('mixed','u');break;
  case'tab':setTab(v);if(b.dataset.w)setTimeout(()=>$('#widget')?.scrollIntoView({behavior:'smooth'}),80);break;
  case'section':{const si=+v;if(!secOpen(si)){toast(t('sec_lock',{s:DATA[si-1].title}));return}UI.sub={type:'section',si};render();scrollTo(0,0);break}
  case'up':if(UI.sub?.type==='intro'){UI.sub={type:'section',si:getL(UI.sub.key).si}}else UI.sub=null;render();scrollTo(0,0);break;
  case'intro':openLesson(v);break;
  case'continue':{const c=current();if(c){UI.sub={type:'intro',key:c.key};goLesson(c.key)}else setTab('review');break}
  case'go':goLesson(v);break;
- case'restart':{const st=LS(v);Object.assign(st,{stage:'learn',pos:0,queue:null,qpos:0,test:null,intro:true});goLesson(v);break}
+ case'restart':{const st=LS(v);Object.assign(st,{stage:'learn',pos:0,known:[],queue:null,qpos:0,test:null,intro:true});goLesson(v);break}
  case'retest':{const st=LS(v);Object.assign(st,{stage:'test',test:null,intro:true});goLesson(v);break}
- case'exit':{const f=UI.full;UI.full=null;if(f?.type==='lesson'){UI.sub={type:'intro',key:f.key};toast(t('saved'))}else if(f?.type==='review'){RV=null}save();render();break}
+ case'exit':{fbGo=null;const f=UI.full;UI.full=null;if(f?.type==='lesson'){UI.sub={type:'intro',key:f.key};toast(t('saved'))}else if(f?.type==='review'){RV=null}save();render();break}
  case'stagego':{LS(UI.full.key).intro=false;save();render();break}
- case'lnext':{const st=LS(UI.full.key);st.pos++;st.learned=Math.max(st.learned||0,st.pos);markDay();if(st.pos>=20)nextStage(UI.full.key);save();render();break}
+ case'lknow':{const st=LS(UI.full.key);st.known=st.known||[];const ii=st.pos;if(!st.known.includes(ii))st.known.push(ii);const id=getL(UI.full.key).items[ii].id;if(S.unknown[id])delete S.unknown[id];}
+ case'lnext':{const st=LS(UI.full.key);if(a==='lnext'&&st.known)st.known=st.known.filter(x=>x!==st.pos);st.pos++;st.learned=Math.max(st.learned||0,st.pos);markDay();if(st.pos>=20)nextStage(UI.full.key);save();render();break}
  case'lprev':{const st=LS(UI.full.key);if(st.pos>0)st.pos--;save();render();break}
  case'hidetr':S.settings.hideTr=!S.settings.hideTr;save();render();break;
  case'reveal':b.classList.remove('hid');b.dataset.a='';break;
@@ -2070,7 +2097,7 @@ document.addEventListener('click',e=>{lastAct=Date.now();
  case'opensec':UI.full=null;UI.tab='learn';UI.sub={type:'section',si:+v};UI.justUnlocked=DATA[+v].lessons[0].key;render();scrollTo(0,0);break;
  case'rvsrc':UI.rvSrc=v;render();break;
  case'rvstart':startReview(v);break;
- case'rvagain':startReview(RV.mode);break;
+ case'rvagain':startReview(RV.mode,RV.src);break;
  case'rvexit':RV=null;UI.full=null;render();break;
  case'set':S.settings[b.dataset.k]=!S.settings[b.dataset.k];if(b.dataset.k==='sound'&&!S.settings.sound)try{speechSynthesis.cancel()}catch(_){}save();render();break;
  case'mode':S.settings.mode=v;save();render();break;
@@ -2084,7 +2111,7 @@ case'travel':{const on=!S.settings.travel;S.settings.travel=on;S.settings.travel
   m.addEventListener('click',ev=>{const x=ev.target.closest('[data-m]');if(!x)return;if(x.dataset.m==='yes'){const keep=S.settings;S=fresh();S.settings=keep;save();toast(t('reset_ok'));UI.sub=null}m.remove();render()});break}
  }});
 document.addEventListener('keydown',e=>{lastAct=Date.now();const fb=$('.feedback');
- if(fb&&e.key==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();$('#nextq')?.click();return}
+ if(fb&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(fbGo)fbGo();return}
  if(!fb&&keyHandler&&e.target.tagName!=='INPUT')keyHandler(e);
  if(e.key==='Escape'&&$('.modal-bg'))$('.modal-bg').remove()});
 document.addEventListener('pointerdown',()=>lastAct=Date.now(),{passive:true});
