@@ -324,6 +324,14 @@ a.btn{text-decoration:none}
 .timer i{display:block;height:100%;width:100%;transform-origin:left;animation:tm linear forwards}
 .feedback.ok .timer i{background:var(--green)}.feedback.bad .timer i{background:var(--red)}
 @keyframes tm{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+/* v1.3: answers in the thumb zone on phones */
+@media (max-width:700px){
+ .s-body{min-height:calc(100dvh - 92px)}
+ .s-body:has(.opts),.s-body:has(.match){padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+ .s-body>.q{flex:1;display:flex;flex-direction:column;gap:18px}
+ .q .opts,.q .match{margin-top:auto}
+ .q .opts .opt{min-height:62px}
+}
 
 </style>
 </head>
@@ -1568,7 +1576,7 @@ start:'Start learning',continue:'Continue',open:'Открыть',review_btn:'П�
 sec_lock:'Откроется после раздела {s}',lesson:'Урок',test:'Тест',last:'Последний тест',best:'Лучший',
 completed:'Пройдено',current:'Текущий',locked:'Закрыто',none:'—',
 stg_learn:'LEARN',stg_recognize:'RECOGNIZE',stg_remember:'REMEMBER',stg_test:'LESSON TEST',stg_read:'READ & LISTEN',stg_build:'BUILD THE SENTENCE',
-d_learn:'Знакомство с каждой единицей по одной',d_recognize:'Нажмите правильный ответ — дальше само',d_remember:'Вспомните: на слух, по картинке, в обратную сторону',d_test:'20 вопросов · нужно 70% (14 из 20)',d_read:'Читайте, слушайте, изучайте перевод',d_build:'Соберите предложение из перемешанных слов',
+d_learn:'Знакомство с каждой единицей по одной',d_recognize:'Нажмите правильный ответ — дальше само',d_remember:'Вспомните: с русского на английский',d_test:'20 вопросов · нужно 70% (14 из 20)',d_read:'Читайте, слушайте, изучайте перевод',d_build:'Соберите предложение из перемешанных слов',
 stage:'Этап',inside:'Что в уроке',study_again:'Пройти урок заново',retake:'Пройти тест снова',back:'Назад',
 listen:'Слушать',slow:'Медленно',show_tr:'Показать перевод',hide_tr:'Скрыть перевод',check:'Проверить',next:'Продолжить',
 ok_t:'Верно!',bad_t:'Неверно',corr_ans:'Правильный ответ',
@@ -1622,7 +1630,7 @@ start:'Start learning',continue:'Continue',open:'Open',review_btn:'Review',
 sec_lock:'Unlocks after {s}',lesson:'Lesson',test:'Test',last:'Last test',best:'Best',
 completed:'Completed',current:'Current',locked:'Locked',none:'—',
 stg_learn:'LEARN',stg_recognize:'RECOGNIZE',stg_remember:'REMEMBER',stg_test:'LESSON TEST',stg_read:'READ & LISTEN',stg_build:'BUILD THE SENTENCE',
-d_learn:'Meet every item one at a time',d_recognize:'Pick the right answer from options',d_remember:'Recall it: by ear, by picture, the other way round',d_test:'20 questions · 70% to pass (14 of 20)',d_read:'Read, listen and study the translation',d_build:'Build the sentence from shuffled words',
+d_learn:'Meet every item one at a time',d_recognize:'Pick the right answer from options',d_remember:'Recall it: from Russian to English',d_test:'20 questions · 70% to pass (14 of 20)',d_read:'Read, listen and study the translation',d_build:'Build the sentence from shuffled words',
 stage:'Stage',inside:'In this lesson',study_again:'Study the lesson again',retake:'Retake the test',back:'Back',
 listen:'Listen',slow:'Slow',show_tr:'Show translation',hide_tr:'Hide translation',check:'Check',next:'Continue',
 ok_t:'Correct!',bad_t:'Not quite',corr_ans:'Correct answer',
@@ -1761,12 +1769,12 @@ function matchSet(it){const sp=x=>{const p=x.en.split(' ');return[p[0],p.slice(1
  return out.length===4?out.map(x=>({id:x.id,l:sp(x)[0],r:sp(x)[1]})):null}
 function avail(ty,it){if(/audio/.test(ty))return audioOK();if(/img/.test(ty))return!!it.em;if(ty==='match')return!!matchSet(it);if(ty==='gap')return it.en.split(' ').length>=2;if(ty==='build')return it.kind==='sentence';return true}
 const TYPES={
- word:{recognize:['c_en2ru','c_en2ru','c_img','c_ru2en'],remember:['c_ru2en','c_audio','c_img','c_audio'],test:['c_en2ru','c_ru2en','c_audio','c_img']},
- phrase:{recognize:['c_en2ru','c_ru2en','match','c_en2ru'],remember:['c_ru2en','c_audio','gap','match'],test:['c_en2ru','c_ru2en','c_audio','match','gap']},
- sentence:{recognize:['build'],remember:['c_ru2en','gap','c_audio','build'],test:['c_en2ru','c_ru2en','build','c_audio','gap']}};
+ word:{recognize:['c_en2ru','c_ru2en'],remember:['c_ru2en','c_en2ru'],test:['c_en2ru','c_ru2en']},
+ phrase:{recognize:['c_en2ru','c_ru2en','match','c_en2ru'],remember:['c_ru2en','gap','match','c_en2ru'],test:['c_en2ru','c_ru2en','match','gap']},
+ sentence:{recognize:['build'],remember:['c_ru2en','gap','build','c_en2ru'],test:['c_en2ru','c_ru2en','build','gap']}};
 function queue(L,stage,skip=[]){const types=TYPES[L.kind][stage];let tl=[];while(tl.length<20)tl=tl.concat(shuffle(types));
  return shuffle(L.items.filter(it=>!skip.includes(it.ii))).map((it,i)=>{let ty=tl[i];if(!avail(ty,it))ty=shuffle(types).find(x=>avail(x,it))||'c_en2ru';return[it.ii,ty]})}
-const fixType=(ty,it)=>{if(ty[0]==='t'&&ty[1]==='_')ty='c_'+ty.slice(2);if(/audio/.test(ty)&&!audioOK())return ty[0]==='c'?'c_en2ru':'t_ru2en';if(ty==='match'&&!matchSet(it))return'c_en2ru';if(/img/.test(ty)&&!it.em)return ty[0]==='c'?'c_ru2en':'t_ru2en';return ty};
+const fixType=(ty,it)=>{if(ty[0]==='t'&&ty[1]==='_')ty='c_'+ty.slice(2);if(ty==='c_audio')ty='c_en2ru';if(ty==='c_img')ty='c_ru2en';if(/audio/.test(ty)&&!audioOK())return ty[0]==='c'?'c_en2ru':'t_ru2en';if(ty==='match'&&!matchSet(it))return'c_en2ru';if(/img/.test(ty)&&!it.em)return ty[0]==='c'?'c_ru2en':'t_ru2en';return ty};
 
 /* ================= UI state ================= */
 const UI={tab:'home',sub:null,full:null,justUnlocked:null};
@@ -1888,7 +1896,7 @@ function introView(key){const L=getL(key),st=S.lessons[key],stages=['learn','rec
 
 function reviewView(){const src=UI.rvSrc||(unkCount()?'u':'m');const unk=Object.keys(S.unknown).filter(id=>ITEMS[id]);const mis=Object.entries(S.mistakes).filter(([id,n])=>n>0&&ITEMS[id]).sort((a,b)=>b[1]-a[1]);const learned=learnedItems();
  const n=src==='u'?unk.length:src==='m'?mis.length:learned.length;
- const modes=[['mixed','shuffle'],['flash','cards'],['choice','list'],['audio','vol']];
+ const modes=[['mixed','shuffle'],['flash','cards'],['choice','list']];
  return`<div class="fade-in"><h1 class="h1">REVIEW</h1><p class="muted" style="margin:8px 0 18px">${t('rv_sub')}</p>
   <div class="seg" style="margin-bottom:16px"><button class="${src==='u'?'on':''}" data-a="rvsrc" data-v="u">★ ${t('un_title')} · ${unk.length}</button><button class="${src==='m'?'on':''}" data-a="rvsrc" data-v="m">${t('src_m')} · ${mis.length}</button><button class="${src==='a'?'on':''}" data-a="rvsrc" data-v="a">${t('src_a')} · ${learned.length}</button></div>
  ${n?`<div class="modes stagger">${modes.map(([m,i])=>`<button class="mode" data-a="rvstart" data-v="${m}"><span class="mi">${ic(i)}</span><b>${t('m_'+m)}</b><span>${t('md_'+m)}</span></button>`).join('')}</div><p class="tiny" style="margin-top:12px">${t('rv_note')}</p>`
@@ -1988,7 +1996,7 @@ function startReview(mode,force){const src=force||UI.rvSrc||(unkCount()?'u':'m')
  if(!items.length)return;if(mode==='audio'&&!audioOK()){toast(Speech.ok?t('audio_off'):t('no_audio'));return}
  const w=it=>1+(S.mistakes[it.id]||0)*3+(S.unknown[it.id]?4:0);const chosen=[];const pool2=items.slice();
  while(chosen.length<Math.min(12,items.length)){const tot=pool2.reduce((a,x)=>a+w(x),0);let r=Math.random()*tot;let k=0;for(;k<pool2.length;k++){r-=w(pool2[k]);if(r<=0)break}chosen.push(pool2.splice(Math.min(k,pool2.length-1),1)[0])}
- const T=it=>{const k=it.kind;let list={flash:['flash'],choice:['c_en2ru','c_ru2en','c_img'],audio:['c_audio'],
+ const T=it=>{const k=it.kind;let list={flash:['flash'],choice:['c_en2ru','c_ru2en'],
   mixed:[...new Set([...TYPES[k].recognize,...TYPES[k].remember,'flash'])]}[mode];list=list.filter(x=>x==='flash'||avail(x,it));return pick(list.length?list:['c_en2ru'])};
  RV={mode,src,q:chosen.map(it=>[it.id,T(it)]),pos:0,correct:0,wrong:[]};UI.full={type:'review'};lastFrac=0;render()}
 function reviewFull(){if(RV.pos>=RV.q.length){const p=RV.correct/RV.q.length;return{html:`<div class="s-body" style="padding-top:max(30px,env(safe-area-inset-top))"><div class="result fade-in">${ring(p,160)}<h1 class="h1">${t('rv_done')}</h1>
