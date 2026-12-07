@@ -1534,7 +1534,7 @@ Umbrella|защищает от дождя`;
 <script>
 {
 'use strict';
-const APP_VERSION='2026.12.07-3a51';
+const APP_VERSION='2026.12.07-6f25';
 /* ================= helpers ================= */
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -2144,15 +2144,23 @@ function showUpdate(worker){if(updShown)return;updShown=true;const d=document.cr
  d.innerHTML=`<div class="upd-in"><div style="flex:1 1 240px"><b>${t('upd_t')}</b><span>${t('upd_d')}</span></div><div class="upd-btns"><button class="btn small ghost" data-u="later">${t('upd_later')}</button><button class="btn small" data-u="go">${ic('rotate','sm')}${t('upd_btn')}</button></div></div>`;
  document.body.appendChild(d);
  d.addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;if(b.dataset.u==='later'){d.remove();setTimeout(()=>{updShown=false;showUpdate(worker)},30*60e3);return}
-  updAsked=true;save();b.disabled=true;b.textContent='…';try{worker.postMessage('SKIP_WAITING')}catch(_){location.reload()}setTimeout(()=>location.reload(),4000)})}
+  updAsked=true;save();b.disabled=true;b.textContent='…';
+  if(worker){try{worker.postMessage('SKIP_WAITING')}catch(_){}setTimeout(hardReload,4000)}else hardReload()})}
+async function hardReload(){try{if(swReg)await swReg.unregister();const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(_){}location.reload()}
+let swReg=null,misses=0;
+async function checkVersion(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+ if(!j.v||j.v===APP_VERSION){misses=0;return}
+ if(swReg){await swReg.update().catch(()=>{});if(swReg.waiting){showUpdate(swReg.waiting);return}}
+ if(++misses>=2||!swReg)showUpdate(null)}catch(_){}}
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)){try{
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(updAsked){updAsked=false;location.reload()}});
  addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(reg=>{
   const watch=w=>{if(!w)return;const chk=()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)showUpdate(w)};chk();w.addEventListener('statechange',chk)};
   if(reg.waiting&&navigator.serviceWorker.controller)showUpdate(reg.waiting);
   reg.addEventListener('updatefound',()=>watch(reg.installing));
-  const upd=()=>reg.update().catch(()=>{});setInterval(upd,20*60e3);addEventListener('visibilitychange',()=>{if(!document.hidden)upd()});addEventListener('online',upd);
+  swReg=reg;
   window.__TE.reg=reg}).catch(()=>{})})}catch(e){}}
+if(/^https?:$/.test(location.protocol)){setTimeout(checkVersion,2500);setInterval(()=>{if(!document.hidden)checkVersion()},60e3);addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion()});addEventListener('focus',checkVersion);addEventListener('online',checkVersion)}
 window.__TE={S:()=>S,UI,DATA,okEn,okRu,normEn};
 }
 
