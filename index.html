@@ -332,6 +332,14 @@ a.btn{text-decoration:none}
  .q .opts,.q .match{margin-top:auto}
  .q .opts .opt{min-height:62px}
 }
+/* update banner */
+.upd{position:fixed;left:0;right:0;top:0;z-index:100;padding:max(10px,env(safe-area-inset-top)) 12px 0;animation:fadeUp .35s both;pointer-events:none}
+.upd-in{pointer-events:auto;max-width:560px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:var(--ink);color:var(--bg);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.upd-in b{display:block;font-size:16px}.upd-in span{font-size:13px;opacity:.75}
+.upd-btns{display:flex;gap:8px;margin-left:auto}
+.upd .btn.ghost{background:color-mix(in srgb,var(--bg) 18%,transparent);color:var(--bg)}
+/* no pictures: continue card number */
+.continue .ci.num{font-size:22px;font-weight:850;color:inherit}
 
 </style>
 </head>
@@ -583,24 +591,24 @@ function buildWidget(family) {
 
   // ---------- Lock screen ----------
   if (family === "accessoryInline") {
-    w.addText(mode.on ? emoji + " " + en + " — " + ru : "🏠 Travel English · выкл.");
+    w.addText(mode.on ? en + " — " + ru : "Travel English · выкл.");
     return w;
   }
   if (family === "accessoryCircular") {
     w.addAccessoryWidgetBackground = true;
     const s = w.addStack(); s.layoutVertically(); s.centerAlignContent();
-    if (mode.on) { text(s, emoji, Font.systemFont(20), null, 1); text(s, en, Font.boldSystemFont(11), null, 1, 0.5); }
-    else { text(s, "🏠", Font.systemFont(22), null, 1); text(s, "выкл.", Font.mediumSystemFont(10), null, 1); }
+    if (mode.on) { text(s, en, Font.heavySystemFont(13), null, 2, 0.4); }
+    else { text(s, "выкл.", Font.mediumSystemFont(11), null, 1); }
     return w;
   }
   if (family === "accessoryRectangular") {
     if (!mode.on) {
-      text(w, "🏠 TRAVEL ENGLISH", Font.boldSystemFont(13), null, 1);
+      text(w, "TRAVEL ENGLISH", Font.boldSystemFont(13), null, 1);
       text(w, "Режим путешествия выключен", Font.systemFont(12), null, 1);
-      text(w, "Нажмите → ✈️ Я улетел", Font.mediumSystemFont(12), null, 1);
+      text(w, "Нажмите → Я улетел", Font.mediumSystemFont(12), null, 1);
       return w;
     }
-    text(w, emoji + " " + en.toUpperCase(), Font.heavySystemFont(16), null, 1, 0.55);
+    text(w, en.toUpperCase(), Font.heavySystemFont(16), null, 1, 0.55);
     text(w, ru, Font.semiboldSystemFont(14), null, 1, 0.6);
     text(w, meaning, Font.systemFont(12), null, 1, 0.55);
     return w;
@@ -616,24 +624,20 @@ function buildWidget(family) {
   const big = family === "medium" || family === "large";
 
   const head = w.addStack(); head.centerAlignContent();
-  text(head, "✈️ WORD OF THE HOUR", Font.heavySystemFont(10), green, 1);
+  text(head, "WORD OF THE HOUR", Font.heavySystemFont(10), green, 1);
   head.addSpacer();
   if (mode.on && big) text(head, "День " + tripDay(mode), Font.boldSystemFont(10), grey, 1);
   w.addSpacer(big ? 8 : 6);
 
   if (!mode.on) {
-    text(w, "🏠", Font.systemFont(30), null, 1);
-    w.addSpacer(4);
     text(w, "Режим путешествия выключен", Font.boldSystemFont(14), white, 2);
     w.addSpacer(2);
-    text(w, "Нажмите, чтобы включить ✈️", Font.systemFont(12), grey, 2);
+    text(w, "Нажмите, чтобы включить", Font.systemFont(12), grey, 2);
     w.addSpacer();
     return w;
   }
 
   const row = w.addStack(); row.centerAlignContent();
-  text(row, emoji, Font.systemFont(big ? 34 : 26), null, 1);
-  row.addSpacer(8);
   text(row, en, Font.heavySystemFont(big ? 30 : 22), white, 1, 0.5);
   w.addSpacer(4);
   text(w, ru, Font.semiboldSystemFont(big ? 18 : 15), green, 1);
@@ -651,21 +655,21 @@ if (config.runsInWidget) {
   Script.complete();
 } else {
   const a = new Alert();
-  a.title = "✈️ TRAVEL ENGLISH";
+  a.title = "TRAVEL ENGLISH";
   a.message = mode.on
     ? "Режим путешествия включён (день " + tripDay(mode) + "). Каждый час на экране блокировки — новое слово."
     : "Режим путешествия выключен. Включите его, и каждый час будет появляться новое слово.";
-  a.addAction(mode.on ? "🏠 Я прилетел обратно" : "✈️ Я улетел");
-  a.addAction("👀 Слово этого часа");
+  a.addAction(mode.on ? "Я прилетел обратно" : "Я улетел");
+  a.addAction("Слово этого часа");
   a.addCancelAction("Закрыть");
   const r = await a.presentSheet();
   if (r === 0) mode = setMode(!mode.on);
   if (r === 1) {
     const [en, ru, meaning, emoji] = wordAt(new Date());
     const b = new Alert();
-    b.title = emoji + " " + en;
+    b.title = en;
     b.message = ru + "\n" + meaning + "\n\nСледующее слово в " + hhmm(nextHour());
-    b.addAction("🔊 Произнести");
+    b.addAction("Произнести");
     b.addCancelAction("OK");
     if ((await b.presentAlert()) === 0) Speech.speak(en);
   }
@@ -1530,6 +1534,7 @@ Umbrella|защищает от дождя`;
 <script>
 {
 'use strict';
+const APP_VERSION='2026.12.07-3a51';
 /* ================= helpers ================= */
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -1608,16 +1613,16 @@ q_of:'{a} из {b}',test_n:'Test {n}/10',min:'мин',hr:'ч',
 stage_start:'Начать этап',questions:'{n} заданий',offline:'Работает без интернета после первой загрузки',
 u_word:'слов',u_phrase:'сочетаний',u_sentence:'предложений',twenty:'20 {u}',
 learn_title:'Обучение',learn_sub:'Три раздела — от отдельных слов к живым фразам.',seq_note:'Разделы открываются по порядку. Включить свободный доступ можно в настройках.',
-know:'Знаю',learn_it:'Учить',known_n:'знаю: {n}',un_title:'Не знаю',un_add:'Добавить в «Не знаю»',un_added:'★ Добавлено в «Не знаю»',un_removed:'Убрано из «Не знаю»',un_learned:'🎉 «{w}» выучено и убрано из «Не знаю»',un_empty:'Пока пусто. Нажимайте ☆ рядом со словом, которое не знаете, — оно появится здесь.',un_rule:'Слово уходит из списка после 3 правильных ответов подряд в повторении.',un_home:'Слова, отмеченные звёздочкой',un_study:'Учить',
-about:'Версия 1.2 · данные хранятся только на этом устройстве',
+know:'Знаю',upd_t:'Доступно обновление',upd_d:'Вышла новая версия TRAVEL ENGLISH. Прогресс сохранится.',upd_btn:'Обновить',upd_later:'Позже',off_l:'Выключен',learn_it:'Учить',known_n:'знаю: {n}',un_title:'Не знаю',un_add:'Добавить в «Не знаю»',un_added:'★ Добавлено в «Не знаю»',un_removed:'Убрано из «Не знаю»',un_learned:'«{w}» выучено и убрано из «Не знаю»',un_empty:'Пока пусто. Нажимайте ☆ рядом со словом, которое не знаете, — оно появится здесь.',un_rule:'Слово уходит из списка после 3 правильных ответов подряд в повторении.',un_home:'Слова, отмеченные звёздочкой',un_study:'Учить',
+about:'Версия '+APP_VERSION+' · данные хранятся только на этом устройстве',
 tr_mode:'Режим путешествия',tr_off_t:'Улетаете в другую страну?',tr_off_d:'Включите режим путешествия — каждый час новое слово, и на экране блокировки iPhone тоже.',
-tr_fly:'✈️ Я улетел',tr_back:'🏠 Я прилетел обратно',tr_day:'День {n}',woh:'Слово часа',next_word:'Новое слово в {t}',
-tr_on_q:'Режим путешествия включён ✈️',tr_off_q:'С возвращением домой 🏠',tr_sync_d:'Нажмите кнопку, чтобы виджет на экране блокировки тоже переключился. Нужно приложение Scriptable со скриптом «Travel English».',
+tr_fly:'Я улетел',tr_back:'Я прилетел обратно',tr_day:'День {n}',woh:'Слово часа',next_word:'Новое слово в {t}',
+tr_on_q:'Режим путешествия включён ',tr_off_q:'С возвращением домой ',tr_sync_d:'Нажмите кнопку, чтобы виджет на экране блокировки тоже переключился. Нужно приложение Scriptable со скриптом «Travel English».',
 tr_sync:'Обновить виджет iPhone',later:'Позже',how:'Как установить виджет',
 wg_t:'Виджет на экране блокировки',wg_d:'Слово часа под часами на экране блокировки iPhone. Работает через бесплатное приложение Scriptable.',
 wg_s1:'Установите Scriptable из App Store (бесплатно).',wg_s2:'Нажмите «Скопировать скрипт» ниже.',wg_s3:'В Scriptable нажмите «+», вставьте скрипт и назовите его точно: Travel English.',
 wg_s4:'Зажмите экран блокировки → «Настроить» → «Экран блокировки» → нажмите на область виджетов под часами → Scriptable.',wg_s5:'Нажмите на добавленный виджет → Script → Travel English. Готово.',
-wg_s6:'Чтобы переключить режим: нажмите на виджет или на кнопку «✈️ Я улетел / 🏠 Я прилетел» в приложении.',
+wg_s6:'Чтобы переключить режим: нажмите на виджет или на кнопку «Я улетел / Я прилетел» в приложении.',
 wg_copy:'Скопировать скрипт',wg_copied:'Скрипт скопирован',wg_store:'Открыть Scriptable в App Store',wg_note:'iOS обновляет виджеты сам: новое слово появляется в начале часа, иногда с задержкой в несколько минут. Виджеты можно ставить только под часами или над ними — углы заняты кнопками фонарика и камеры.',
 wg_link:'Ссылка для ручного переключения: '},
 en:{nav_home:'Home',nav_learn:'Learning',nav_review:'Review',nav_progress:'Progress',nav_settings:'Settings',
@@ -1662,16 +1667,16 @@ q_of:'{a} of {b}',test_n:'Test {n}/10',min:'min',hr:'h',
 stage_start:'Start stage',questions:'{n} tasks',offline:'Works offline after the first load',
 u_word:'words',u_phrase:'combinations',u_sentence:'sentences',twenty:'20 {u}',
 learn_title:'Learning',learn_sub:'Three sections — from single words to real phrases.',seq_note:'Sections open in order. You can enable free access in Settings.',
-know:'I know it',learn_it:'Learn',known_n:'known: {n}',un_title:"Don't know",un_add:"Add to Don't know",un_added:"★ Added to Don't know",un_removed:"Removed from Don't know",un_learned:'🎉 “{w}” learned and removed from the list',un_empty:'Empty for now. Tap ☆ next to a word you don’t know and it will appear here.',un_rule:'A word leaves the list after 3 correct answers in a row in review.',un_home:'Words you starred',un_study:'Study',
-about:'Version 1.2 · data is stored only on this device',
+know:'I know it',upd_t:'Update available',upd_d:'A new version of TRAVEL ENGLISH is ready. Your progress is kept.',upd_btn:'Update',upd_later:'Later',off_l:'Off',learn_it:'Learn',known_n:'known: {n}',un_title:"Don't know",un_add:"Add to Don't know",un_added:"★ Added to Don't know",un_removed:"Removed from Don't know",un_learned:'“{w}” learned and removed from the list',un_empty:'Empty for now. Tap ☆ next to a word you don’t know and it will appear here.',un_rule:'A word leaves the list after 3 correct answers in a row in review.',un_home:'Words you starred',un_study:'Study',
+about:'Version '+APP_VERSION+' · data is stored only on this device',
 tr_mode:'Travel mode',tr_off_t:'Flying abroad?',tr_off_d:'Turn on travel mode — a new word every hour, on your iPhone lock screen too.',
-tr_fly:'✈️ I flew out',tr_back:"🏠 I'm back home",tr_day:'Day {n}',woh:'Word of the hour',next_word:'Next word at {t}',
-tr_on_q:'Travel mode is on ✈️',tr_off_q:'Welcome home 🏠',tr_sync_d:'Tap the button so the lock-screen widget switches too. Requires the Scriptable app with the “Travel English” script.',
+tr_fly:'I flew out',tr_back:"I'm back home",tr_day:'Day {n}',woh:'Word of the hour',next_word:'Next word at {t}',
+tr_on_q:'Travel mode is on ',tr_off_q:'Welcome home ',tr_sync_d:'Tap the button so the lock-screen widget switches too. Requires the Scriptable app with the “Travel English” script.',
 tr_sync:'Update iPhone widget',later:'Later',how:'How to install the widget',
 wg_t:'Lock screen widget',wg_d:'Word of the hour under the clock on your iPhone lock screen. Works through the free Scriptable app.',
 wg_s1:'Install Scriptable from the App Store (free).',wg_s2:'Tap “Copy script” below.',wg_s3:'In Scriptable tap “+”, paste the script and name it exactly: Travel English.',
 wg_s4:'Long-press the lock screen → Customize → Lock Screen → tap the widget area under the clock → Scriptable.',wg_s5:'Tap the added widget → Script → Travel English. Done.',
-wg_s6:'To switch modes: tap the widget, or the “✈️ I flew out / 🏠 I’m back home” button in the app.',
+wg_s6:'To switch modes: tap the widget, or the “I flew out / I’m back home” button in the app.',
 wg_copy:'Copy script',wg_copied:'Script copied',wg_store:'Open Scriptable in the App Store',wg_note:'iOS refreshes widgets itself: the new word appears at the top of the hour, sometimes a few minutes late. Widgets can only go under or above the clock — the corners hold the flashlight and camera buttons.',
 wg_link:'Manual switch link: '}};
 const t=(k,v)=>{let s=(TX[S.settings.lang]||TX.ru)[k]??TX.en[k]??k;if(v)for(const x in v)s=s.replace('{'+x+'}',v[x]);return s};
@@ -1832,7 +1837,7 @@ function secCard(s){const open=secOpen(s.si),d=secDone(s.si),cur=s.lessons.find(
  const st=d===10?`<span class="pill green">${ic('check','sm')}${t('st_complete')}</span>`:!open?`<span class="pill">${ic('lock','sm')}${t('st_locked')}</span>`:d||S.lessons[s.si+'-0']?`<span class="pill blue">${t('st_prog')}</span>`:`<span class="pill blue">${t('st_avail')}</span>`;
  const prev=s.si?DATA[s.si-1].title:'';
  return`<button class="card sec-card ${open?'':'locked'}" data-a="section" data-v="${s.si}">
- <div class="sec-art">${secArt(s.si)}${open?'':`<span class="lock-badge">${ic('lock','sm')}</span>`}</div>
+ 
  <div class="sec-body"><div class="row between"><span class="h3">${s.title}</span>${st}</div>
  <div class="muted" style="font-size:15px">${loc(s.sub)}</div>
  <div class="meta"><span class="pill">${t('lessons_n',{n:10})}</span><span class="pill">${t('prog')}: ${d}/10</span></div>
@@ -1847,8 +1852,8 @@ function homeView(){const cur=current(),total=lessonsDone()/30,sk=streak();
  <div class="streak" title="${t('streak')}">${ic('flame')}${sk} ${t('days')}</div></div>
  <section class="card hero"><div style="display:grid;gap:12px"><div class="greet">${greeting()} · Learn English. Travel confidently.</div>
  <h1 class="h1">Your travel journey starts here.</h1><p class="muted" style="font-size:17px">Learn the English you actually need when traveling.</p>
- ${cur?`<button class="continue" data-a="continue"><span class="ci">${cur.e[0]}</span><span class="ct"><small>${t('cont')}</small><b>${DATA[cur.si].title} · ${cur.t}</b><span>${t('lesson')} ${cur.li+1} · ${stg}</span></span><span class="go">${ic('right')}</span></button>`
- :`<button class="continue" data-a="tab" data-v="review"><span class="ci">🏆</span><span class="ct"><small>${t('all_done')}</small><b>${t('go_review')}</b></span><span class="go">${ic('right')}</span></button>`}
+ ${cur?`<button class="continue" data-a="continue"><span class="ci num">${cur.li+1}</span><span class="ct"><small>${t('cont')}</small><b>${DATA[cur.si].title} · ${cur.t}</b><span>${t('lesson')} ${cur.li+1} · ${stg}</span></span><span class="go">${ic('right')}</span></button>`
+ :`<button class="continue" data-a="tab" data-v="review"><span class="ct"><small>${t('all_done')}</small><b>${t('go_review')}</b></span><span class="go">${ic('right')}</span></button>`}
  ${showRem?`<div class="reminder">${ic('bell')}<span>${t('remind_t')}</span></div>`:''}</div>
  <div style="display:grid;gap:16px"><div class="ring-wrap">${ring(total)}<div><div class="h3">${t('total')}</div><div class="tiny">${lessonsDone()}/30 · ${t('lessons_d').toLowerCase()}</div></div></div>
  <div class="stats">${[[unitsDone(0),t('words_l')],[unitsDone(1),t('conn_l')],[unitsDone(2),t('sent_l')],[lessonsDone(),t('lessons_d')],[testsPassed(),t('tests_p')],[sk,t('streak')]].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('')}</div></div></section>
@@ -1856,13 +1861,13 @@ function homeView(){const cur=current(),total=lessonsDone()/30,sk=streak();
  <div class="grid g2 stagger">${DATA.map(secCard).join('')}</div></div>`}
 
 function travelCard(){const s=S.settings;
- if(!s.travel)return`<section class="card trav off fade-in"><div class="trav-ic">🌍</div><div style="flex:1"><div class="h3">${t('tr_off_t')}</div><div class="tiny" style="margin-top:2px">${t('tr_off_d')}</div></div><button class="btn" data-a="travel">${t('tr_fly')}</button></section>`;
+ if(!s.travel)return`<section class="card trav off fade-in"><div style="flex:1"><div class="h3">${t('tr_off_t')}</div><div class="tiny" style="margin-top:2px">${t('tr_off_d')}</div></div><button class="btn" data-a="travel">${t('tr_fly')}</button></section>`;
  const [en,ru,mean,em]=wordAt(new Date());const day=s.travelSince?Math.floor((Date.now()-s.travelSince)/86400000)+1:1;
- return`<section class="card trav on fade-in"><div class="row between" style="flex-wrap:wrap;gap:8px"><span class="pill green">✈️ ${t('tr_mode')} · ${t('tr_day',{n:day})}</span><span class="tiny">${t('next_word',{t:hh(nextHour())})}</span></div>
- <div class="woh"><span class="woh-em">${em}</span><div style="flex:1"><div class="tiny" style="font-weight:800;letter-spacing:.06em">${t('woh').toUpperCase()}</div><div class="woh-en">${esc(en)}</div><div class="woh-ru">${esc(ru)}</div><div class="muted" style="font-size:15px">${esc(mean)}</div></div>
+ return`<section class="card trav on fade-in"><div class="row between" style="flex-wrap:wrap;gap:8px"><span class="pill green">${t('tr_mode')} · ${t('tr_day',{n:day})}</span><span class="tiny">${t('next_word',{t:hh(nextHour())})}</span></div>
+ <div class="woh"><div style="flex:1"><div class="tiny" style="font-weight:800;letter-spacing:.06em">${t('woh').toUpperCase()}</div><div class="woh-en">${esc(en)}</div><div class="woh-ru">${esc(ru)}</div><div class="muted" style="font-size:15px">${esc(mean)}</div></div>
  <button class="icon-btn" data-say="${esc(en)}" aria-label="${t('listen')}">${ic('vol','sm')}</button></div>
  <div class="row" style="flex-wrap:wrap"><button class="btn ghost" data-a="travel">${t('tr_back')}</button><button class="btn line small" data-a="tab" data-v="settings" data-w="1">${ic('bell','sm')}${t('how')}</button></div></section>`}
-function travelModal(on){const m=modal(`<div style="font-size:48px">${on?'✈️':'🏠'}</div><h2 class="h2">${t(on?'tr_on_q':'tr_off_q')}</h2><p class="muted">${t('tr_sync_d')}</p>
+function travelModal(on){const m=modal(`<h2 class="h2">${t(on?'tr_on_q':'tr_off_q')}</h2><p class="muted">${t('tr_sync_d')}</p>
  <a class="btn wide" href="${deepLink(on)}" data-m="go">${ic('rotate','sm')}${t('tr_sync')}</a><p class="tiny" style="word-break:break-all">${t('wg_link')}${deepLink(on)}</p>
  <div style="display:grid;gap:10px"><button class="btn line wide" data-m="how">${t('how')}</button><button class="btn ghost wide" data-m="later">${t('later')}</button></div>`);
  m.addEventListener('click',e=>{const x=e.target.closest('[data-m]');if(!x)return;if(x.dataset.m==='how'){m.remove();setTab('settings');setTimeout(()=>$('#widget')?.scrollIntoView({behavior:'smooth'}),80)}else if(x.dataset.m==='later')m.remove();else setTimeout(()=>m.remove(),300)})}
@@ -1871,14 +1876,14 @@ function learnView(){return`<div class="fade-in"><h1 class="h1">${t('learn_title
 function lessonCard(L){const s=status(L),st=S.lessons[L.key],lc=learnedCount(L);
  const pill={done:`<span class="pill green">${ic('check','sm')}${t('st_done')}</span>`,locked:`<span class="pill">${ic('lock','sm')}${t('st_locked')}</span>`,prog:`<span class="pill blue">${t('st_prog')}</span>`,new:`<span class="pill">${t('st_new')}</span>`}[s];
  const tests=st&&st.last!=null?`${t('last')}: ${st.last}/20${st.attempts>1?` · ${t('best')}: ${st.best}/20`:''}`:t('test_n',{n:L.li+1});
- return`<button class="card lesson ${s==='locked'?'locked':''} ${UI.justUnlocked===L.key?'unlock-anim':''}" data-a="intro" data-v="${L.key}">${lesArt(L)}
- <div class="les-body"><div class="row between" style="align-items:flex-start"><span class="h3">${L.t}</span>${pill}</div>
+ return`<button class="card lesson ${s==='locked'?'locked':''} ${UI.justUnlocked===L.key?'unlock-anim':''}" data-a="intro" data-v="${L.key}">
+ <div class="les-body"><div class="tiny" style="font-weight:800;letter-spacing:.06em">${t('lesson').toUpperCase()} ${L.li+1}</div><div class="row between" style="align-items:flex-start"><span class="h3">${L.t}</span>${pill}</div>
  <div class="tiny">${loc(L.d)} · ${t('twenty',{u:unitName(L.kind)})}</div>${bar(s==='done'?1:frac(L))}
  <div class="foot"><span class="tiny"><b style="color:var(--ink)">${lc}/20</b> · ${tests}</span><span class="btn small ${s==='locked'?'ghost':s==='done'?'line':''}">${s==='locked'?ic('lock','sm'):s==='done'?t('review_btn'):s==='prog'?t('continue'):t('start').split(' ')[0]}</span></div></div></button>`}
 
 function sectionView(si){const s=DATA[si],d=secDone(si),cur=s.lessons.find(l=>!isDone(si,l.li)&&lesOpen(si,l.li)),lockedN=s.lessons.filter(l=>!lesOpen(si,l.li)).length;
  return`<div class="fade-in"><button class="back" data-a="up">${ic('left')}${t('back')}</button>
- <section class="card sec-head"><div class="sec-art">${secArt(si)}</div><div class="in"><h1 class="h1" style="font-size:clamp(28px,5vw,38px)">${s.title}</h1><p class="muted">${loc(s.desc)}</p>
+ <section class="card sec-head"><div class="in"><h1 class="h1" style="font-size:clamp(28px,5vw,38px)">${s.title}</h1><p class="muted">${loc(s.desc)}</p>
  <div class="chips"><span class="pill green">${t('completed')}: ${d}/10</span><span class="pill blue">${t('current')}: ${cur?cur.t:t('none')}</span><span class="pill">${ic('lock','sm')}${t('locked')}: ${lockedN}</span></div>${bar(d/10)}</div></section>
  <div class="grid g2 stagger sec-gap">${s.lessons.map(lessonCard).join('')}</div></div>`}
 
@@ -1886,7 +1891,7 @@ function stageName(kind,stage){if(kind==='sentence'){if(stage==='learn')return t
 function stageDesc(kind,stage){if(kind==='sentence'){if(stage==='learn')return t('d_read');if(stage==='recognize')return t('d_build')}return t('d_'+stage)}
 function introView(key){const L=getL(key),st=S.lessons[key],stages=['learn','recognize','remember','test'];const ci=st?(st.stage==='done'?4:stages.indexOf(st.stage)):0;const done=st?.done;
  return`<div class="fade-in"><button class="back" data-a="up">${ic('left')}${DATA[L.si].title}</button>
- <section class="card" style="overflow:hidden">${lesArt(L)}<div style="padding:20px 22px;display:grid;gap:14px">
+ <section class="card" style="overflow:hidden"><div style="padding:20px 22px;display:grid;gap:14px">
  <div><div class="tiny">${t('lesson')} ${L.li+1} · ${t('test_n',{n:L.li+1})}${st&&st.last!=null?` · ${t('last')}: ${st.last}/20 · ${t('best')}: ${st.best}/20`:''}</div><h1 class="h1" style="font-size:clamp(28px,5vw,38px);margin-top:4px">${L.t}</h1><p class="muted">${loc(L.d)} · ${t('twenty',{u:unitName(L.kind)})}</p></div>
  <div class="stages">${stages.map((g,i)=>`<div class="stage ${i<ci||done&&ci===4?'done':i===ci&&!done?'cur':''}"><span class="dot">${i<ci||(done&&ci===4)?ic('check','sm'):i+1}</span><div><b>${stageName(L.kind,g)}</b><div class="tiny">${stageDesc(L.kind,g)}</div></div></div>`).join('')}</div>
  ${done&&st.stage==='done'?`<div class="row" style="flex-wrap:wrap"><button class="btn" data-a="restart" data-v="${key}">${ic('rotate','sm')}${t('study_again')}</button><button class="btn ghost" data-a="retest" data-v="${key}">${t('retake')}</button></div>`
@@ -1900,7 +1905,7 @@ function reviewView(){const src=UI.rvSrc||(unkCount()?'u':'m');const unk=Object.
  return`<div class="fade-in"><h1 class="h1">REVIEW</h1><p class="muted" style="margin:8px 0 18px">${t('rv_sub')}</p>
   <div class="seg" style="margin-bottom:16px"><button class="${src==='u'?'on':''}" data-a="rvsrc" data-v="u">★ ${t('un_title')} · ${unk.length}</button><button class="${src==='m'?'on':''}" data-a="rvsrc" data-v="m">${t('src_m')} · ${mis.length}</button><button class="${src==='a'?'on':''}" data-a="rvsrc" data-v="a">${t('src_a')} · ${learned.length}</button></div>
  ${n?`<div class="modes stagger">${modes.map(([m,i])=>`<button class="mode" data-a="rvstart" data-v="${m}"><span class="mi">${ic(i)}</span><b>${t('m_'+m)}</b><span>${t('md_'+m)}</span></button>`).join('')}</div><p class="tiny" style="margin-top:12px">${t('rv_note')}</p>`
- :`<div class="card empty"><div class="em">${src==='u'?'⭐':src==='m'?'🎯':'📚'}</div><p class="muted">${t(src==='u'?'un_empty':src==='m'?'rv_empty_m':'rv_empty_a')}</p>${src==='a'?`<button class="btn" data-a="continue">${t('start')}</button>`:''}</div>`}
+ :`<div class="card empty"><p class="muted">${t(src==='u'?'un_empty':src==='m'?'rv_empty_m':'rv_empty_a')}</p>${src==='a'?`<button class="btn" data-a="continue">${t('start')}</button>`:''}</div>`}
  ${src==='u'&&unk.length?`<h2 class="h2 sec-gap" style="margin-bottom:6px">★ ${t('un_title')}</h2><p class="tiny" style="margin-bottom:12px">${t('un_rule')}</p><div class="card list">${unk.map(id=>{const i=ITEMS[id],k=S.unknown[id].ok||0;return`<div class="li"><div class="lt"><b>${esc(i.en)}</b><span>${esc(i.ru[0])} · ${'●'.repeat(k)}${'○'.repeat(3-k)}</span></div><div class="row"><button class="icon-btn" data-say="${esc(i.en)}" aria-label="${t('listen')}">${ic('vol','sm')}</button>${starBtn(id)}</div></div>`}).join('')}</div>`:''}
  ${src!=='u'&&mis.length?`<h2 class="h2 sec-gap" style="margin-bottom:12px">${t('hard')}</h2><div class="card list">${mis.slice(0,30).map(([id,c])=>{const i=ITEMS[id];return`<div class="li"><div class="lt"><b>${esc(i.en)}</b><span>${esc(i.ru[0])} · ${DATA[i.si].title}</span></div><div class="row"><span class="pill red">${c}${t('times')}</span><button class="icon-btn" data-say="${esc(i.en)}" aria-label="${t('listen')}">${ic('vol','sm')}</button>${starBtn(id)}</div></div>`}).join('')}</div>`:''}</div>`}
 function learnedItems(){const out=[];DATA.forEach(s=>s.lessons.forEach(l=>{const st=S.lessons[l.key];if(!st)return;const n=st.done||st.stage!=='learn'?20:st.learned||0;out.push(...l.items.slice(0,n))}));return out}
@@ -1932,7 +1937,7 @@ function settingsView(){const s=S.settings;const sw=(k,on)=>`<button class="swit
  </div>
  <h2 class="h2 sec-gap" id="widget" style="margin-bottom:6px">${t('wg_t')}</h2><p class="muted" style="margin-bottom:12px">${t('wg_d')}</p>
  <div class="card" style="padding:18px 20px;display:grid;gap:14px">
- <div class="li" style="padding:0;border:0;min-height:0"><div class="lt"><b>${t('tr_mode')}</b><span>${s.travel?'✈️ '+t('tr_day',{n:Math.floor((Date.now()-(s.travelSince||Date.now()))/86400000)+1}):'🏠'}</span></div><button class="switch ${s.travel?'on':''}" data-a="travel" role="switch" aria-checked="${s.travel}" aria-label="${t('tr_mode')}"></button></div>
+ <div class="li" style="padding:0;border:0;min-height:0"><div class="lt"><b>${t('tr_mode')}</b><span>${s.travel?''+t('tr_day',{n:Math.floor((Date.now()-(s.travelSince||Date.now()))/86400000)+1}):t('off_l')}</span></div><button class="switch ${s.travel?'on':''}" data-a="travel" role="switch" aria-checked="${s.travel}" aria-label="${t('tr_mode')}"></button></div>
  <ol class="steps">${[1,2,3,4,5,6].map(i=>`<li>${t('wg_s'+i)}</li>`).join('')}</ol>
  <div class="row" style="flex-wrap:wrap"><button class="btn" data-a="copyscript">${ic('cards','sm')}${t('wg_copy')}</button><a class="btn line" href="${STORE}" target="_blank" rel="noopener">${t('wg_store')}</a></div>
  <p class="tiny">${t('wg_note')}</p><textarea id="scriptbox" readonly hidden style="width:100%;height:160px;font:12px ui-monospace,monospace;border-radius:12px;border:0;background:var(--soft);padding:10px"></textarea></div>
@@ -1942,16 +1947,16 @@ function settingsView(){const s=S.settings;const sw=(k,on)=>`<button class="swit
 /* ================= full-screen views ================= */
 function sTop(f,cnt){const html=`<div class="s-top"><button class="icon-btn" data-a="exit" aria-label="Close">${ic('x')}</button><div class="bar"><i style="width:${lastFrac*100}%" data-w="${f*100}"></i></div><span class="cnt">${cnt}</span></div>`;lastFrac=f;return html}
 const sLabel=(txt,extra='')=>`<div class="s-label">${txt}${extra}</div>`;
-const audioBtns=(txt,big)=>`<div class="audio-row">${big?`<button class="audio big" data-say="${esc(txt)}" aria-label="${t('listen')}">${ic('vol')}</button>`:`<button class="audio" data-say="${esc(txt)}">${ic('vol')}${t('listen')}</button>`}<button class="audio" data-say="${esc(txt)}" data-slow="1">🐢 ${t('slow')}</button></div>`;
+const audioBtns=(txt,big)=>`<div class="audio-row">${big?`<button class="audio big" data-say="${esc(txt)}" aria-label="${t('listen')}">${ic('vol')}</button>`:`<button class="audio" data-say="${esc(txt)}">${ic('vol')}${t('listen')}</button>`}<button class="audio" data-say="${esc(txt)}" data-slow="1">${t('slow')}</button></div>`;
 
 function lessonFull(key){const L=getL(key),st=LS(key);
  if(st.stage==='done'){st.stage='learn';st.pos=0}
  if(st.intro){const n=st.stage==='test'?20:(st.queue?.length||20);const si=['learn','recognize','remember','test'].indexOf(st.stage);
-  return{html:sTop(0,L.t)+`<div class="s-body"><div class="card study" style="margin-top:20px"><div class="em">${['📖','🎯','🧠','🏁'][si]}</div><div class="tiny" style="font-weight:800;letter-spacing:.08em">${t('stage')} ${si+1}/4</div><div class="en" style="font-size:clamp(28px,6vw,38px)">${stageName(L.kind,st.stage)}</div><div class="ru">${stageDesc(L.kind,st.stage)}</div><span class="pill blue">${t('questions',{n})}</span></div></div>
+  return{html:sTop(0,L.t)+`<div class="s-body"><div class="card study" style="margin-top:20px"><div class="tiny" style="font-weight:800;letter-spacing:.08em">${t('stage')} ${si+1}/4</div><div class="en" style="font-size:clamp(28px,6vw,38px)">${stageName(L.kind,st.stage)}</div><div class="ru">${stageDesc(L.kind,st.stage)}</div><span class="pill blue">${t('questions',{n})}</span></div></div>
   <div class="s-foot"><div class="in"><button class="btn wide" data-a="stagego">${t('stage_start')}</button></div></div>`}}
  if(st.stage==='learn'){const it=L.items[st.pos],sent=L.kind==='sentence',hid=sent&&S.settings.hideTr;
   return{html:sTop(st.pos/20,`${st.pos+1}/20`)+sLabel(stageName(L.kind,'learn'))+`<div class="s-body"><div class="card study ${sent?'sent':''}" style="margin-top:14px" key="${it.id}">
-  <div class="study-star">${starBtn(it.id)}</div><div class="em">${it.em||L.e[st.pos%3]}</div><div class="en">${esc(it.en)}</div>${audioBtns(it.en)}
+  <div class="study-star">${starBtn(it.id)}</div><div class="en">${esc(it.en)}</div>${audioBtns(it.en)}
   <div class="ru ${hid?'hid':''}" data-a="${hid?'reveal':''}">${esc(it.ru.join(', '))}</div>
   ${sent?`<button class="btn small ghost" data-a="hidetr">${ic(hid?'eye':'eyeoff','sm')}${t(hid?'show_tr':'hide_tr')}</button>`:''}
   <div class="tiny">${st.pos+1} / 20${(st.known||[]).length?` · ${t('known_n',{n:(st.known||[]).length})}`:''}</div></div></div>
@@ -1985,10 +1990,10 @@ function resultFull(r){const L=getL(r.key),p=r.score/20;
  mount:()=>{if(r.pass&&!r.shown){r.shown=1;confetti();beep(true)}}}}
 
 function secDoneFull(si){const s=DATA[si],nx=DATA[si+1];const avg=Math.round(s.lessons.reduce((a,l)=>a+(S.lessons[l.key]?.best||0),0)/10/20*100);
- return{html:`<div class="s-body" style="padding-top:max(40px,env(safe-area-inset-top))"><div class="result fade-in"><div style="font-size:96px;line-height:1">🏆</div>
+ return{html:`<div class="s-body" style="padding-top:max(40px,env(safe-area-inset-top))"><div class="result fade-in">
  <h1 class="h1">${t('sec_done')}</h1><p class="muted">${t('sec_done_s',{s:s.title})}</p>
  <div class="kpis">${[['200',unitName(s.kind)],['10/10',t('lessons_d')],[avg+'%',t('best')]].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
- <div class="card" style="width:100%;overflow:hidden">${nx?secArt(si+1).replace('<svg','<svg style="display:block;width:100%;height:150px"'):''}</div></div></div>
+ </div></div>
  <div class="s-foot"><div class="in">${nx?`<button class="btn wide green" data-a="opensec" data-v="${si+1}">${t('next_sec',{s:nx.title})}</button>`:`<button class="btn wide green" data-a="tab" data-v="review">${t('to_review')}</button>`}</div></div>`,mount:()=>confetti()}}
 
 /* ---------- review session ---------- */
@@ -2014,11 +2019,11 @@ function mountQ(q,onAnswer,onNext){const body=$('.s-body'),foot=$('.s-foot .in')
  const choice=(opts,label,prompt,cb)=>{body.innerHTML=`<div class="q">${ask}${prompt}<div class="opts ${sent?'':'two'}">${opts.map((x,i)=>`<button class="opt" data-i="${i}"><kbd>${i+1}</kbd><span>${esc(label(x))}</span></button>`).join('')}</div></div>`;foot.innerHTML='';
   const box=$('.opts',body);const choose=i=>{if(answered||!opts[i])return;const ok=cb?cb(i):opts[i].id===it.id;box.classList.add('done');const b=$$('.opt',box);b[i].classList.add(ok?'ok':'bad');if(!ok){const ci=cb?opts.findIndex((x,j)=>cb(j,true)):opts.findIndex(x=>x.id===it.id);if(b[ci])b[ci].classList.add('ok')}finish(ok)};
   box.addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)choose(+b.dataset.i)});keyHandler=e=>{if(/^[1-4]$/.test(e.key))choose(+e.key-1)}};
- const big=`<div class="center"><button class="audio big" data-say="${esc(it.en)}" aria-label="${t('listen')}">${ic('vol')}</button></div><div class="audio-row"><button class="audio" data-say="${esc(it.en)}" data-slow="1">🐢 ${t('slow')}</button></div>`;
+ const big=`<div class="center"><button class="audio big" data-say="${esc(it.en)}" aria-label="${t('listen')}">${ic('vol')}</button></div><div class="audio-row"><button class="audio" data-say="${esc(it.en)}" data-slow="1">${t('slow')}</button></div>`;
  const sp=()=>setTimeout(()=>Speech.say(it.en,{silent:true,btn:$('.audio.big')}),250);
  const pEn=`<div class="prompt ${sent?'sent':''}">${esc(it.en)}</div><div><button class="audio" data-say="${esc(it.en)}">${ic('vol')}${t('listen')}</button></div>`;
  const pRu=`<div class="prompt ru ${sent?'sent':''}">${esc(it.ru[0])}</div>`;
- if(ty==='flash'){body.innerHTML=`<div class="q">${ask}<div class="flash" id="fl"><div class="fl"><div class="face card">${it.em?`<div style="font-size:64px">${it.em}</div>`:''}<div class="prompt ${sent?'sent':''}">${esc(it.en)}</div><div class="tiny">${t('flip')}</div></div><div class="face rear card"><div class="prompt ru ${sent?'sent':''}">${esc(it.ru.join(', '))}</div><div class="tiny">${esc(it.en)}</div></div></div></div><div class="audio-row"><button class="audio" data-say="${esc(it.en)}">${ic('vol')}${t('listen')}</button></div></div>`;
+ if(ty==='flash'){body.innerHTML=`<div class="q">${ask}<div class="flash" id="fl"><div class="fl"><div class="face card"><div class="prompt ${sent?'sent':''}">${esc(it.en)}</div><div class="tiny">${t('flip')}</div></div><div class="face rear card"><div class="prompt ru ${sent?'sent':''}">${esc(it.ru.join(', '))}</div><div class="tiny">${esc(it.en)}</div></div></div></div><div class="audio-row"><button class="audio" data-say="${esc(it.en)}">${ic('vol')}${t('listen')}</button></div></div>`;
   foot.innerHTML=`<button class="btn red" data-k="0" disabled>☆ ${t('didnt')}</button><button class="btn green" data-k="1" disabled>${t('knew')}</button>`;
   const fl=$('#fl');const flip=()=>{fl.classList.toggle('flipped');$$('[data-k]',foot).forEach(b=>b.disabled=false)};fl.addEventListener('click',flip);
   $$('[data-k]',foot).forEach(b=>b.addEventListener('click',()=>{if(b.dataset.k==='0'&&!S.unknown[it.id]){S.unknown[it.id]={at:Date.now(),ok:0};save()}finish(b.dataset.k==='1')}));keyHandler=e=>{if(e.key===' '){e.preventDefault();flip()}};return}
@@ -2115,7 +2120,7 @@ case'travel':{const on=!S.settings.travel;S.settings.travel=on;S.settings.travel
   try{navigator.clipboard.writeText(src).then(()=>toast(t('wg_copied')),show)}catch(_){show()}break}
  case'testvoice':Speech.say('Where is the nearest pharmacy?',{btn:b});break;
  case'install':if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.finally(()=>{deferredInstall=null;render()})}break;
- case'reset':{const m=modal(`<div style="font-size:44px">⚠️</div><h2 class="h2">${t('reset_q')}</h2><p class="muted">${t('reset_qd')}</p><div class="row"><button class="btn ghost wide" data-m="no">${t('cancel')}</button><button class="btn red wide" data-m="yes">${t('do_reset')}</button></div>`);
+ case'reset':{const m=modal(`<h2 class="h2">${t('reset_q')}</h2><p class="muted">${t('reset_qd')}</p><div class="row"><button class="btn ghost wide" data-m="no">${t('cancel')}</button><button class="btn red wide" data-m="yes">${t('do_reset')}</button></div>`);
   m.addEventListener('click',ev=>{const x=ev.target.closest('[data-m]');if(!x)return;if(x.dataset.m==='yes'){const keep=S.settings;S=fresh();S.settings=keep;save();toast(t('reset_ok'));UI.sub=null}m.remove();render()});break}
  }});
 document.addEventListener('keydown',e=>{lastAct=Date.now();const fb=$('.feedback');
@@ -2134,7 +2139,20 @@ addEventListener('pagehide',save);
 Speech.init();
 {const h=location.hash.slice(1);const tab=Object.keys(HASH).find(k=>HASH[k]===h);if(tab)UI.tab=tab}
 render();
-if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)){try{addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}catch(e){}}
+let updShown=false,updAsked=false;
+function showUpdate(worker){if(updShown)return;updShown=true;const d=document.createElement('div');d.className='upd';d.setAttribute('role','alertdialog');
+ d.innerHTML=`<div class="upd-in"><div style="flex:1 1 240px"><b>${t('upd_t')}</b><span>${t('upd_d')}</span></div><div class="upd-btns"><button class="btn small ghost" data-u="later">${t('upd_later')}</button><button class="btn small" data-u="go">${ic('rotate','sm')}${t('upd_btn')}</button></div></div>`;
+ document.body.appendChild(d);
+ d.addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;if(b.dataset.u==='later'){d.remove();setTimeout(()=>{updShown=false;showUpdate(worker)},30*60e3);return}
+  updAsked=true;save();b.disabled=true;b.textContent='…';try{worker.postMessage('SKIP_WAITING')}catch(_){location.reload()}setTimeout(()=>location.reload(),4000)})}
+if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)){try{
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(updAsked){updAsked=false;location.reload()}});
+ addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(reg=>{
+  const watch=w=>{if(!w)return;const chk=()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)showUpdate(w)};chk();w.addEventListener('statechange',chk)};
+  if(reg.waiting&&navigator.serviceWorker.controller)showUpdate(reg.waiting);
+  reg.addEventListener('updatefound',()=>watch(reg.installing));
+  const upd=()=>reg.update().catch(()=>{});setInterval(upd,20*60e3);addEventListener('visibilitychange',()=>{if(!document.hidden)upd()});addEventListener('online',upd);
+  window.__TE.reg=reg}).catch(()=>{})})}catch(e){}}
 window.__TE={S:()=>S,UI,DATA,okEn,okRu,normEn};
 }
 

@@ -243,24 +243,24 @@ function buildWidget(family) {
 
   // ---------- Lock screen ----------
   if (family === "accessoryInline") {
-    w.addText(mode.on ? emoji + " " + en + " — " + ru : "🏠 Travel English · выкл.");
+    w.addText(mode.on ? en + " — " + ru : "Travel English · выкл.");
     return w;
   }
   if (family === "accessoryCircular") {
     w.addAccessoryWidgetBackground = true;
     const s = w.addStack(); s.layoutVertically(); s.centerAlignContent();
-    if (mode.on) { text(s, emoji, Font.systemFont(20), null, 1); text(s, en, Font.boldSystemFont(11), null, 1, 0.5); }
-    else { text(s, "🏠", Font.systemFont(22), null, 1); text(s, "выкл.", Font.mediumSystemFont(10), null, 1); }
+    if (mode.on) { text(s, en, Font.heavySystemFont(13), null, 2, 0.4); }
+    else { text(s, "выкл.", Font.mediumSystemFont(11), null, 1); }
     return w;
   }
   if (family === "accessoryRectangular") {
     if (!mode.on) {
-      text(w, "🏠 TRAVEL ENGLISH", Font.boldSystemFont(13), null, 1);
+      text(w, "TRAVEL ENGLISH", Font.boldSystemFont(13), null, 1);
       text(w, "Режим путешествия выключен", Font.systemFont(12), null, 1);
-      text(w, "Нажмите → ✈️ Я улетел", Font.mediumSystemFont(12), null, 1);
+      text(w, "Нажмите → Я улетел", Font.mediumSystemFont(12), null, 1);
       return w;
     }
-    text(w, emoji + " " + en.toUpperCase(), Font.heavySystemFont(16), null, 1, 0.55);
+    text(w, en.toUpperCase(), Font.heavySystemFont(16), null, 1, 0.55);
     text(w, ru, Font.semiboldSystemFont(14), null, 1, 0.6);
     text(w, meaning, Font.systemFont(12), null, 1, 0.55);
     return w;
@@ -276,24 +276,20 @@ function buildWidget(family) {
   const big = family === "medium" || family === "large";
 
   const head = w.addStack(); head.centerAlignContent();
-  text(head, "✈️ WORD OF THE HOUR", Font.heavySystemFont(10), green, 1);
+  text(head, "WORD OF THE HOUR", Font.heavySystemFont(10), green, 1);
   head.addSpacer();
   if (mode.on && big) text(head, "День " + tripDay(mode), Font.boldSystemFont(10), grey, 1);
   w.addSpacer(big ? 8 : 6);
 
   if (!mode.on) {
-    text(w, "🏠", Font.systemFont(30), null, 1);
-    w.addSpacer(4);
     text(w, "Режим путешествия выключен", Font.boldSystemFont(14), white, 2);
     w.addSpacer(2);
-    text(w, "Нажмите, чтобы включить ✈️", Font.systemFont(12), grey, 2);
+    text(w, "Нажмите, чтобы включить", Font.systemFont(12), grey, 2);
     w.addSpacer();
     return w;
   }
 
   const row = w.addStack(); row.centerAlignContent();
-  text(row, emoji, Font.systemFont(big ? 34 : 26), null, 1);
-  row.addSpacer(8);
   text(row, en, Font.heavySystemFont(big ? 30 : 22), white, 1, 0.5);
   w.addSpacer(4);
   text(w, ru, Font.semiboldSystemFont(big ? 18 : 15), green, 1);
@@ -311,21 +307,21 @@ if (config.runsInWidget) {
   Script.complete();
 } else {
   const a = new Alert();
-  a.title = "✈️ TRAVEL ENGLISH";
+  a.title = "TRAVEL ENGLISH";
   a.message = mode.on
     ? "Режим путешествия включён (день " + tripDay(mode) + "). Каждый час на экране блокировки — новое слово."
     : "Режим путешествия выключен. Включите его, и каждый час будет появляться новое слово.";
-  a.addAction(mode.on ? "🏠 Я прилетел обратно" : "✈️ Я улетел");
-  a.addAction("👀 Слово этого часа");
+  a.addAction(mode.on ? "Я прилетел обратно" : "Я улетел");
+  a.addAction("Слово этого часа");
   a.addCancelAction("Закрыть");
   const r = await a.presentSheet();
   if (r === 0) mode = setMode(!mode.on);
   if (r === 1) {
     const [en, ru, meaning, emoji] = wordAt(new Date());
     const b = new Alert();
-    b.title = emoji + " " + en;
+    b.title = en;
     b.message = ru + "\n" + meaning + "\n\nСледующее слово в " + hhmm(nextHour());
-    b.addAction("🔊 Произнести");
+    b.addAction("Произнести");
     b.addCancelAction("OK");
     if ((await b.presentAlert()) === 0) Speech.speak(en);
   }
